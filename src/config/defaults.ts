@@ -38,13 +38,14 @@ export const PLATFORMS: Platform[] = [
   P('p9', 'Piso · esquerda (frente)', 440, 862, 0.2),
   P('p10', 'Piso · direita (frente)', 1235, 862, 0.2),
   P('p11', 'Disco central', 836, 772, 0.18),
+  P('p13', 'Mezanino · ao lado do herói 03', 992, 322, 0.165),
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 6;
+export const CONFIG_REV = 7;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -146,10 +147,16 @@ export function leaderHero(): HeroConfig {
   return { ...h, id: 'lider', name: 'LÍDER', mirror: false, color: '#3dff9a' };
 }
 
+/** Herói 11: capa e laser nos olhos, no mezanino direito virado para o centro. Quadros 0–4 parado, 5–9 laser. */
+export function laserHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-12', platform: 'p13', mode: 'loop', idle: range(0, 4), action: range(5, 9), speed: 0.6, actionEvery: 14 }, 'p13');
+  return { ...h, id: 'heroi-laser', name: 'HERÓI 11', mirror: false }; // virado para a direita: o laser não cruza a emenda das TVs
+}
+
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
-  heroes.push(leaderHero());
+  heroes.push(leaderHero(), laserHero());
   return {
     version: 1,
     rev: CONFIG_REV,

@@ -61,6 +61,9 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 5 && !out.heroes.some((h) => h.id === 'lider')) {
     out.heroes = [...out.heroes, def.heroes.find((h) => h.id === 'lider')!];
   }
+  if (rev < 7 && !out.heroes.some((h) => h.id === 'heroi-laser')) {
+    out.heroes = [...out.heroes, def.heroes.find((h) => h.id === 'heroi-laser')!];
+  }
   if (rev < 6) {
     // líder saiu da emenda central das TVs
     const l = def.heroes.find((h) => h.id === 'lider')!;
