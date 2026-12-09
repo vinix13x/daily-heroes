@@ -38,8 +38,8 @@ const Ambient = memo(function Ambient() {
       {windows.map((w, i) => (
         <i key={i} className="amb-window" style={{ left: w.x, top: w.y, background: w.c, animationDuration: `${w.d}s`, animationDelay: `${w.delay}s` }} />
       ))}
-      <div className="amb-screen" style={{ left: 18 * K, top: 112 * K, width: 200 * K, height: 175 * K }} />
-      <div className="amb-screen" style={{ left: 1452 * K, top: 112 * K, width: 200 * K, height: 175 * K, animationDelay: '-2.3s' }} />
+      <div className="amb-screen" style={{ left: 29 * K, top: 89 * K, width: 205 * K, height: 123 * K }} />
+      <div className="amb-screen" style={{ left: 1443 * K, top: 89 * K, width: 201 * K, height: 123 * K, animationDelay: '-2.3s' }} />
       {dust.map((d, i) => (
         <i key={i} className="amb-dust" style={{ left: d.x, top: d.y, width: d.s, height: d.s, animationDuration: `${d.d}s`, animationDelay: `${d.delay}s` }} />
       ))}

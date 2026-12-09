@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 19;
+export const CONFIG_REV = 20;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -198,6 +198,12 @@ export function manoplaHero(): HeroConfig {
   return { ...h, id: 'heroi-manopla', name: 'HERÓI 17' };
 }
 
+/** Rarysson (cápsula 19): arqueiro de roxo e preto. 0–1 parado; 2 andando, 3 correndo, 4 mira ajoelhado, 5 puxa a corda, 6 dispara a flecha, 7 salto, 8 pouso, 9 vitória. Desenhado olhando para a direita. */
+export function arqueiroHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-21', platform: 'p20', mode: 'poses', idle: [0, 1, 9], action: [5, 6, 4, 7, 8] }, 'p20');
+  return { ...h, id: 'heroi-arqueiro', name: 'RARYSSON', mirror: false };
+}
+
 /** Herói 18: traje vermelho e preto, canto esquerdo do mezanino. 0–2 parado; 3–4 guarda, 5 capacete na mão, 6 corrida, 7 montado na formiga, 8 encolhendo. */
 export function formigaHero(): HeroConfig {
   const h = hero(0, { sheet: 'heroi-19', platform: 'p20', mode: 'poses', idle: [0, 1, 2], action: [3, 4, 5, 6, 7, 8] }, 'p20');
@@ -208,19 +214,20 @@ export function formigaHero(): HeroConfig {
  * Fundo Syslae (09/12): 18 cápsulas numeradas + disco central. Pés no anel de cada cápsula (px do fundo 1672×941).
  * O número já está na placa da cápsula, então o nome some.
  */
+// fundo v3 (09/12): 20 cápsulas, fileira de baixo com 4 de cada lado (13–16 à esquerda, 17–20 à direita)
 const POD_XY: [number, number][] = [
-  [168, 321], [292, 321], [416, 321], [1258, 321], [1382, 321], [1506, 321],
-  [173, 675], [298, 675], [425, 675], [1250, 675], [1376, 675], [1503, 675],
-  [167, 840], [305, 840], [443, 840], [1229, 840], [1369, 840], [1507, 840],
+  [167, 321], [291, 321], [415, 321], [1257, 321], [1381, 321], [1505, 321],
+  [172, 675], [298, 675], [425, 675], [1249, 675], [1376, 675], [1502, 675],
+  [152, 838], [266, 838], [379, 838], [492, 838], [1184, 838], [1297, 838], [1411, 838], [1524, 838],
 ];
 const POD_OF: Record<string, number> = {
   'heroi-1': 1, 'heroi-2': 2, 'heroi-3': 3, 'heroi-4': 4, 'heroi-5': 5, 'heroi-6': 6, 'heroi-7': 7, 'heroi-8': 8, 'heroi-9': 9, 'heroi-10': 10,
-  'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18,
+  'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18, 'heroi-arqueiro': 19,
 };
 export const POD_HEIGHT = 0.1;
 
 /** Quem está em cada cápsula (01–18), lista passada em 09/12. */
-export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', 'GLORIA', 'EDUARDO', 'FABIO'];
+export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', 'GLORIA', 'EDUARDO', 'FABIO', 'RARYSSON'];
 
 /** Nome da pessoa acima da cabeça de cada herói das cápsulas. */
 export function applyPodNames(heroes: HeroConfig[]): HeroConfig[] {
@@ -246,7 +253,7 @@ export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
-  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero(), bastoesHero(), manoplaHero(), formigaHero());
+  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero(), bastoesHero(), manoplaHero(), formigaHero(), arqueiroHero());
   const laidOut = applyPodLayout(heroes);
   return {
     version: 1,

@@ -1,4 +1,4 @@
-import { CONFIG_REV, applyPodLayout, applyPodNames, defaultConfig } from './defaults';
+import { CONFIG_REV, applyPodLayout, applyPodNames, arqueiroHero, defaultConfig } from './defaults';
 import type { AppConfig } from './types';
 
 const KEY = 'daily-heroes:config:v1';
@@ -113,6 +113,11 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 19) {
     // nomes das pessoas acima da cabeça (depois do layout das cápsulas)
     out.heroes = applyPodNames(out.heroes);
+  }
+  if (rev < 20) {
+    // fundo v3 com 20 cápsulas: Rarysson na 19 e todo mundo reposicionado
+    if (!out.heroes.some((h) => h.id === 'heroi-arqueiro')) out.heroes = [...out.heroes, arqueiroHero()];
+    out.heroes = applyPodLayout(out.heroes);
   }
   return out;
 }

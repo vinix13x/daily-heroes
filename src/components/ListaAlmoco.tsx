@@ -4,7 +4,7 @@ import { ouvirLista, type Lista } from '../core/recado';
 
 const K = SCENE_W / 1672;
 /** monitor da esquerda do cenário (o do globo), em coordenadas do fundo */
-const MON = { x: 18, y: 112, w: 200, h: 175 };
+const MON = { x: 29, y: 89, w: 205, h: 123 };
 /** quanto tempo a lista fica grande quando chega */
 const DESTAQUE_MS = 25000;
 

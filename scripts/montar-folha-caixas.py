@@ -36,7 +36,7 @@ for x0, y0, x1, y1 in boxes:
   bg = bfs(dark, seeds)
   lab, sz = comps(dark & ~bg)
   for i, n in enumerate(sz):
-    if n > 150: bg[lab == i] = True
+    if n > int(__import__('os').environ.get('BURACOS', '150')): bg[lab == i] = True  # áreas escuras fechadas (ex.: entre braço e corpo)
   s[bg, 3] = 0
   lab, sz = comps(s[:, :, 3] > 0); big = max(sz); main = int(np.argmax(sz))
   keep = np.zeros((H, W), bool)
