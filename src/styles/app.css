@@ -1392,3 +1392,24 @@ p.st-hint {
   object-fit: contain;
   background: #fff;
 }
+
+/* hora quicando como o descanso de tela do DVD */
+.dvd-clock {
+  --dvd: #5ff7ff;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 10px solid var(--dvd);
+  background: rgba(5, 8, 22, 0.82);
+  box-shadow: 0 0 40px var(--dvd), inset 0 0 30px rgba(0, 0, 0, 0.6);
+  color: var(--dvd);
+  font-size: 104px;
+  text-shadow: 0 0 22px var(--dvd), 6px 6px 0 #000;
+  white-space: pre;
+  pointer-events: none;
+  will-change: transform;
+}
