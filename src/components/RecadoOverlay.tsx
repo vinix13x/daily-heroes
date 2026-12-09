@@ -20,10 +20,10 @@ let iniciado = false;
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
-  ouvirRecados((r) => {
+  ouvirRecados((r, aoVivo) => {
     clearTimeout(timer);
     definir(r);
-    if (r && Date.now() - r.em < 60000) playRecado(r.texto, r.para);
+    if (r && aoVivo) playRecado(r.texto, r.para);
     if (r && Number.isFinite(r.ate)) timer = setTimeout(() => atual?.id === r.id && definir(null), Math.max(0, r.ate - Date.now()));
   });
 }

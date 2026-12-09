@@ -17,7 +17,8 @@ export interface Recado {
   ate: number;
 }
 
-type Ouvinte = (r: Recado | null) => void;
+/** aoVivo = chegou agora pelo canal (toca som); false = recuperado ao abrir o painel (só mostra) */
+type Ouvinte = (r: Recado | null, aoVivo: boolean) => void;
 
 function interpretar(ev: { id?: string; time?: number; message?: string; event?: string }): Recado | null | undefined {
   if (ev.event && ev.event !== 'message') return undefined;
@@ -41,11 +42,16 @@ export function ouvirRecados(cb: Ouvinte): () => void {
   let fechado = false;
   let es: EventSource | null = null;
   let atual: Recado | null = null;
-  const aplicar = (r: Recado | null | undefined) => {
+  const aplicar = (r: Recado | null | undefined, aoVivo: boolean) => {
     if (r === undefined) return;
+    if (r && aoVivo) {
+      // chegou agora: conta o tempo pelo relógio deste computador (pode estar adiantado/atrasado)
+      const dur = r.ate - r.em;
+      r = { ...r, em: Date.now(), ate: Date.now() + dur };
+    }
     if (r && r.ate < Date.now()) return;
     atual = r;
-    cb(r);
+    cb(r, aoVivo);
   };
   fetch(`${BASE}/json?poll=1&since=8h`)
     .then((res) => res.text())
@@ -57,7 +63,7 @@ export function ouvirRecados(cb: Ouvinte): () => void {
         const r = interpretar(JSON.parse(linha));
         if (r !== undefined) ultimo = r;
       }
-      if (ultimo !== undefined && !atual) aplicar(ultimo);
+      if (ultimo !== undefined && !atual) aplicar(ultimo, false);
     })
     .catch(() => {});
   const conectar = () => {
@@ -65,7 +71,7 @@ export function ouvirRecados(cb: Ouvinte): () => void {
     es = new EventSource(`${BASE}/sse`);
     es.onmessage = (e) => {
       try {
-        aplicar(interpretar(JSON.parse(e.data)));
+        aplicar(interpretar(JSON.parse(e.data)), true);
       } catch {
         /* ignora */
       }
