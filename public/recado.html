@@ -13,6 +13,9 @@
   main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
   h1 { font-size: 22px; margin: 4px 0 4px; }
   .sub { color: var(--mute); margin: 0 0 16px; font-size: 14px; }
+  .lbl { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  select { width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font: inherit; font-size: 17px; }
+  select:focus { outline: 2px solid var(--yellow); border-color: transparent; }
   textarea { width: 100%; min-height: 96px; resize: vertical; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font: inherit; font-size: 18px; }
   textarea:focus { outline: 2px solid var(--yellow); border-color: transparent; }
   .count { text-align: right; font-size: 12px; color: var(--mute); margin-top: 4px; }
@@ -39,10 +42,15 @@
 <body>
 <main>
   <h1>Recado para o painel</h1>
-  <p class="sub">Escreva e envie. O recado aparece na hora no painel da sala e fica 1 minuto na tela.</p>
+  <p class="sub">Escolha a pessoa e escreva. O painel dá zoom no herói dela e mostra o recado por 1 minuto.</p>
 
   <form id="f" autocomplete="off">
-    <textarea id="texto" maxlength="120" placeholder="Ex.: Matheus, olha o celular" required></textarea>
+    <label for="para" class="lbl">Para quem</label>
+    <select id="para">
+      <option value="">Todos</option>
+    </select>
+    <label for="texto" class="lbl">Recado</label>
+    <textarea id="texto" maxlength="120" placeholder="Ex.: Olha o celular" required></textarea>
     <div class="count"><span id="n">0</span>/120</div>
     <button id="enviar" type="submit">Enviar para o painel</button>
     <div class="msg" id="msg" role="status"></div>
@@ -53,17 +61,21 @@
     <div class="faixa">
       <div class="px selo">!! RECADO DO CHEFE !!</div>
       <div class="px texto" id="previa">MATHEUS, OLHA O CELULAR</div>
-      <div class="px sub2">ATENÇÃO, HERÓIS!</div>
+      <div class="px sub2" id="psub">ATENÇÃO, HERÓIS!</div>
       <div class="px hora" id="hora">ENVIADO ÀS 10:30</div>
     </div>
   </div>
-  <p class="nota">No painel toca um alarme curto e a voz lê: “Recado do chefe: …”. Some sozinho depois de 1 minuto.</p>
+  <p class="nota">Com uma pessoa escolhida, o painel aproxima a câmera no herói dela e o nome aparece em destaque. No painel toca um alarme curto e a voz lê: “Recado do chefe: …”. Some sozinho depois de 1 minuto.</p>
 </main>
 <script>
-  const URL_CANAL = 'https://ntfy.sh/daily-heroes-recado-5e812a98f4cd20cdafd6';
+  const canalTeste = new URLSearchParams(location.search).get('canal');
+  const URL_CANAL = 'https://ntfy.sh/' + (canalTeste && /^[\w-]{8,64}$/.test(canalTeste) ? canalTeste : 'daily-heroes-recado-5e812a98f4cd20cdafd6');
   const $ = (id) => document.getElementById(id);
   const texto = $('texto'), msg = $('msg');
-  const EXEMPLO = 'Matheus, olha o celular';
+  const EXEMPLO = 'Olha o celular';
+  const EQUIPE = ['Carlos', 'Jefferson', 'Ramon', 'Alberis', 'Fabricio', 'Matheus', 'Ariel', 'Denis', 'Diego', 'Hudson', 'Edson', 'Gabriel', 'Monnuery', 'Paulo', 'Claudia', 'Gloria', 'Eduardo', 'Fabio'];
+  EQUIPE.slice().sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach((n) => { const o = document.createElement('option'); o.value = n; o.textContent = n; $('para').append(o); });
+  $('para').addEventListener('change', previa);
 
   function previa() {
     const t = (texto.value.trim() || EXEMPLO).toUpperCase();
@@ -71,6 +83,8 @@
     $('previa').style.fontSize = Math.max(2.6, Math.min(6.5, 130 / Math.max(10, t.length))) + 'cqw';
     $('hora').textContent = 'ENVIADO ÀS ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     $('n').textContent = texto.value.length;
+    const p = $('para').value;
+    $('psub').textContent = p ? 'PARA: ' + p.toUpperCase() : 'ATENÇÃO, HERÓIS!';
   }
   texto.addEventListener('input', previa);
   previa();
@@ -80,7 +94,7 @@
     const t = texto.value.trim(); if (!t) return;
     $('enviar').disabled = true;
     try {
-      const r = await fetch(URL_CANAL, { method: 'POST', body: JSON.stringify({ texto: t, para: '', dur: 60 }) });
+      const r = await fetch(URL_CANAL, { method: 'POST', body: JSON.stringify({ texto: t, para: $('para').value, dur: 60 }) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       msg.textContent = 'Enviado às ' + hora + '. Fica 1 minuto no painel.'; msg.className = 'msg ok';

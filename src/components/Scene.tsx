@@ -4,7 +4,7 @@ import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
 import { clock, config, useStore } from '../state/store';
 import { EventOverlay } from './EventOverlay';
-import { RecadoOverlay } from './RecadoOverlay';
+import { RecadoOverlay, ZOOM, useFoco } from './RecadoOverlay';
 import { Hero } from './Hero';
 import { ClockPanel, ScheduleBar } from './Hud';
 import { LunchAmbient } from './LunchAmbient';
@@ -56,8 +56,12 @@ export function Scene() {
   const cfg = useStore(config);
   // draw back-to-front so heroes standing lower (closer to the camera) overlap the ones behind
   const heroes = [...cfg.heroes].sort((a, b) => a.y - b.y);
+  // recado para uma pessoa: a cena dá zoom no herói dela
+  const foco = useFoco();
+  const world = foco ? { transform: `translate(${foco.tx}px, ${foco.ty}px) scale(${ZOOM})` } : undefined;
   return (
     <div className="scene" style={{ width: SCENE_W, height: SCENE_H }}>
+      <div className={`scene-world${foco ? ' zoom' : ''}`} style={world}>
       <img className="scene-bg" src={background} alt="" draggable={false} />
       <Ambient />
       <ScheduleBar />
@@ -67,6 +71,7 @@ export function Scene() {
         {heroes.map((h) => (
           <Hero key={h.id} hero={h} />
         ))}
+      </div>
       </div>
       <EventOverlay />
       <RecadoOverlay />

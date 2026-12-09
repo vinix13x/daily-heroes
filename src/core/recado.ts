@@ -3,7 +3,9 @@
  * Corpo da mensagem: {"texto","para","dur"} (dur em segundos; 0 = até apagar) ou {"apagar":true}.
  */
 export const RECADO_TOPICO = 'daily-heroes-recado-5e812a98f4cd20cdafd6';
-const BASE = `https://ntfy.sh/${RECADO_TOPICO}`;
+// ?canal=xyz na URL troca o canal (para testar sem aparecer no painel da sala)
+const canalTeste = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('canal') : null;
+const BASE = `https://ntfy.sh/${canalTeste && /^[\w-]{8,64}$/.test(canalTeste) ? canalTeste : RECADO_TOPICO}`;
 
 export interface Recado {
   id: string;
