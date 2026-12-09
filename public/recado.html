@@ -44,7 +44,7 @@
 
   <form id="f" autocomplete="off">
     <label for="para">Para quem <span style="font-weight:400;color:var(--mute)">(opcional)</span></label>
-    <input id="para" maxlength="40" placeholder="Ex.: Matheus, Time do app, Todos" list="pessoas" />
+    <input id="para" maxlength="40" placeholder="Toque para escolher ou digite um nome" list="pessoas" />
     <datalist id="pessoas"></datalist>
 
     <label for="texto">Recado</label>
@@ -86,7 +86,9 @@
   texto.addEventListener('input', () => ($('n').textContent = texto.value.length));
   document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => { texto.value = c.textContent; texto.dispatchEvent(new Event('input')); texto.focus(); }));
 
+  const EQUIPE = ['Todos', 'Carlos', 'Jefferson', 'Ramon', 'Alberis', 'Fabricio', 'Matheus', 'Ariel', 'Denis', 'Diego', 'Hudson', 'Edson', 'Gabriel', 'Monnuery', 'Paulo', 'Claudia', 'Gloria', 'Eduardo', 'Fabio'];
   const pessoas = JSON.parse(localStorage.getItem('recado:pessoas') || '[]');
+  EQUIPE.forEach((n) => { if (!pessoas.includes(n)) pessoas.push(n); });
   const hist = JSON.parse(localStorage.getItem('recado:hist') || '[]');
   function desenhar() {
     $('pessoas').innerHTML = pessoas.map((p) => `<option value="${p.replace(/"/g, '&quot;')}">`).join('');

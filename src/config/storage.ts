@@ -1,4 +1,4 @@
-import { CONFIG_REV, applyPodLayout, defaultConfig } from './defaults';
+import { CONFIG_REV, applyPodLayout, applyPodNames, defaultConfig } from './defaults';
 import type { AppConfig } from './types';
 
 const KEY = 'daily-heroes:config:v1';
@@ -109,6 +109,10 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 17) {
     // fundo Syslae: cada herói na cápsula do seu número (feito por último, depois de todos os heróis existirem)
     out.heroes = applyPodLayout(out.heroes);
+  }
+  if (rev < 19) {
+    // nomes das pessoas acima da cabeça (depois do layout das cápsulas)
+    out.heroes = applyPodNames(out.heroes);
   }
   return out;
 }

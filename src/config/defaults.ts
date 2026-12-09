@@ -52,7 +52,7 @@ export const PLATFORMS: Platform[] = [
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 18;
+export const CONFIG_REV = 19;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -219,6 +219,17 @@ const POD_OF: Record<string, number> = {
 };
 export const POD_HEIGHT = 0.1;
 
+/** Quem está em cada cápsula (01–18), lista passada em 09/12. */
+export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', 'GLORIA', 'EDUARDO', 'FABIO'];
+
+/** Nome da pessoa acima da cabeça de cada herói das cápsulas. */
+export function applyPodNames(heroes: HeroConfig[]): HeroConfig[] {
+  return heroes.map((h) => {
+    const n = POD_OF[h.id];
+    return n ? { ...h, name: POD_NAMES[n - 1], namePosition: 'above' } : h;
+  });
+}
+
 /** Põe cada herói na cápsula do seu número, virado para o centro (respeitando quem já vinha espelhado ao contrário). */
 export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
   return heroes.map((h) => {
@@ -228,7 +239,7 @@ export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
     const [bx, by] = POD_XY[n - 1];
     const x = +(bx / 1672).toFixed(4);
     const flipped = h.mirror !== h.x > 0.5; // sprite desenhado olhando para a esquerda
-    return { ...h, x, y: +(by / 941).toFixed(4), height: (n > 12 ? 0.11 : POD_HEIGHT) * (h.id === 'heroi-estrela' ? 1.08 : 1), mirror: x > 0.5 !== flipped, namePosition: 'none' };
+    return { ...h, x, y: +(by / 941).toFixed(4), height: (n > 12 ? 0.11 : POD_HEIGHT) * (h.id === 'heroi-estrela' ? 1.08 : 1), mirror: x > 0.5 !== flipped, name: POD_NAMES[n - 1], namePosition: 'above' };
   });
 }
 
