@@ -4,6 +4,7 @@ import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
 import { clock, config, useStore } from '../state/store';
 import { EventOverlay } from './EventOverlay';
+import { RecadoOverlay } from './RecadoOverlay';
 import { Hero } from './Hero';
 import { ClockPanel, ScheduleBar } from './Hud';
 import { LunchAmbient } from './LunchAmbient';
@@ -68,6 +69,7 @@ export function Scene() {
         ))}
       </div>
       <EventOverlay />
+      <RecadoOverlay />
       {cfg.scanlines && <div className="scanlines" />}
       <SimBadge />
     </div>

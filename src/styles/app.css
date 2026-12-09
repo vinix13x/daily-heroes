@@ -1240,3 +1240,49 @@ p.st-hint {
   transform-origin: 1920px 1288px;
   pointer-events: none;
 }
+
+/* recado do chefe */
+.recado {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.recado-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 4, 16, 0.62);
+  animation: recado-in 0.4s steps(4, end) both;
+}
+.recado-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to bottom, rgba(20, 14, 2, 0.94), rgba(30, 20, 4, 0.92));
+  border-top: 14px solid #ffd23f;
+  border-bottom: 14px solid #ffd23f;
+  box-shadow: 0 0 80px rgba(255, 210, 63, 0.55);
+  animation: recado-in 0.4s steps(4, end) both, recado-borda 1s steps(2, end) infinite;
+}
+.recado-badge {
+  color: #0a0b1a;
+  background: #ffd23f;
+  padding: 0.25em 0.5em;
+  animation: badge 0.8s steps(2, end) infinite;
+}
+.recado-texto {
+  color: #fff;
+  text-shadow: 0 0 18px #ffd23f, 0 0 46px #ff9f1c, 8px 8px 0 #000;
+  animation: slam 0.7s steps(7, end) 1 both, recado-pulsa 1.4s steps(2, end) 0.7s infinite;
+}
+.recado-para {
+  color: #ffd23f;
+  text-shadow: 6px 6px 0 #000;
+}
+.recado-hora {
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 4px 4px 0 #000;
+}
+@keyframes recado-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes recado-borda { 50% { border-color: #ff3b3b; box-shadow: 0 0 80px rgba(255, 59, 59, 0.6); } }
+@keyframes recado-pulsa { 50% { color: #ffd23f; } }

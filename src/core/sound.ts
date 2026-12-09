@@ -76,3 +76,14 @@ export function playEventSound(id: string) {
     say('Daily encerrada! Bom expediente, heróis! Que o dia de hoje seja lendário!', (t + 2.4) * 1000);
   }
 }
+
+/** Recado do chefe: alarme curto de três toques + voz lendo o recado (duas vezes). */
+export function playRecado(texto: string, para: string) {
+  for (let r = 0; r < 3; r++) {
+    tone(1319, r * 0.42, 0.14, 'square', 0.2);
+    tone(988, r * 0.42 + 0.16, 0.18, 'square', 0.2);
+  }
+  const frase = `Recado do chefe${para ? ` para ${para}` : ''}: ${texto}`;
+  say(frase, 1500);
+  say(frase, 9000);
+}
