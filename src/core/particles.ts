@@ -30,6 +30,8 @@ export function presetFor(style: EventStyle, color: string): FxPreset {
       return { palette: ['#ff3b3b', '#ff9f1c', '#ffe14d', '#ffffff'], fireworks: 0.5, confetti: 0, sparks: 120, ring: true, streaks: 18 };
     case 'done':
       return { palette: ['#ffd23f', '#ffffff', '#5ff7ff', '#ff9f1c', '#3dff9a'], fireworks: 2.2, confetti: 160, sparks: 40, ring: true, streaks: 0 };
+    case 'kickoff':
+      return { palette: ['#ff3b6b', '#ffd23f', '#3dff9a', '#5ff7ff', '#b06bff', '#ffffff', '#ff9f1c', '#ff4fd8'], fireworks: 5, confetti: 420, sparks: 180, ring: true, streaks: 30 };
     case 'weekend':
       return { palette: ['#ff3b6b', '#ffd23f', '#3dff9a', '#5ff7ff', '#b06bff', '#ffffff', '#ff9f1c'], fireworks: 3, confetti: 240, sparks: 60, ring: true, streaks: 0 };
     default:

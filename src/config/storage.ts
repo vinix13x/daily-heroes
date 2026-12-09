@@ -58,6 +58,10 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
       out.events = [...out.events.slice(0, i + 1), end, ...out.events.slice(i + 1)];
     }
   }
+  if (rev < 4) {
+    const end = def.events.find((e) => e.id === 'dailyEnd')!;
+    out.events = out.events.map((e) => (e.id === 'dailyEnd' ? { ...end, enabled: e.enabled } : e));
+  }
   return out;
 }
 

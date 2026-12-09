@@ -349,6 +349,7 @@ const STYLES: [EventStyle, string][] = [
   ['final', 'Alerta de reta final'],
   ['done', 'Missão cumprida (fogos)'],
   ['weekend', 'Conquista (fogos + confete)'],
+  ['kickoff', 'Bom expediente (festa máxima)'],
   ['custom', 'Comemorativo (cor própria)'],
 ];
 

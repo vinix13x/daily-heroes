@@ -1164,3 +1164,23 @@ p.st-hint {
     opacity: 0;
   }
 }
+
+/* Bom expediente: título arco-íris pulsando, tela tremendo e luzes de festa */
+.event-kickoff .event-title {
+  animation: slam 0.7s steps(7, end) 0s 1 both, kick-rainbow 1.6s linear 0s infinite, kick-pulse 0.9s ease-in-out 0.7s infinite;
+}
+.event-kickoff .event-title-wrap { animation: ev-life var(--ev-dur) linear 1 both, kick-shake 0.5s steps(2) 0s 3; }
+.event-kickoff .event-rays { animation: rays-spin 6s linear infinite, kick-rainbow 2s linear infinite; opacity: 0.9; }
+.event-kickoff::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: conic-gradient(from 0deg at 50% 50%, #ff3b6b33, #ffd23f33, #3dff9a33, #5ff7ff33, #b06bff33, #ff3b6b33);
+  mix-blend-mode: screen;
+  animation: kick-disco 3s linear infinite, kick-rainbow 1.2s linear infinite, ev-life var(--ev-dur) linear 1 both;
+}
+@keyframes kick-rainbow { from { filter: hue-rotate(0deg) brightness(1.15); } to { filter: hue-rotate(360deg) brightness(1.15); } }
+@keyframes kick-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes kick-shake { 0% { transform: translate(-12px, 6px); } 50% { transform: translate(12px, -6px); } 100% { transform: none; } }
+@keyframes kick-disco { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }

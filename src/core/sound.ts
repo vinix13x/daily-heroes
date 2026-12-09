@@ -62,6 +62,11 @@ export function playEventSound(id: string) {
       tone(f / 2, t, dur[i] + 0.05, 'triangle', 0.12);
       t += dur[i];
     });
-    say('Daily encerrada! Bora pra missão!', (t + 0.4) * 1000);
+    // segunda fanfarra subindo
+    [523, 587, 659, 698, 784, 880, 988, 1047, 1319, 1568].forEach((f, i) => tone(f, t + 0.3 + i * 0.07, 0.18, 'square', 0.14));
+    tone(1047, t + 1.1, 1.2, 'square', 0.2);
+    tone(1319, t + 1.1, 1.2, 'triangle', 0.15);
+    tone(1568, t + 1.1, 1.2, 'triangle', 0.12);
+    say('Daily encerrada! Bom expediente, heróis! Que o dia de hoje seja lendário!', (t + 2.4) * 1000);
   }
 }

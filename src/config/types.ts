@@ -12,7 +12,7 @@ export type WeekSchedule = DaySchedule[];
 export type PeriodId = 'before' | 'morning' | 'lunch' | 'afternoon' | 'after' | 'off';
 
 export type EventAnchor = 'start' | 'lunchStart' | 'lunchEnd' | 'end' | 'time';
-export type EventStyle = 'start' | 'daily' | 'lunch' | 'return' | 'final' | 'done' | 'weekend' | 'custom';
+export type EventStyle = 'start' | 'daily' | 'lunch' | 'return' | 'final' | 'done' | 'weekend' | 'kickoff' | 'custom';
 
 export interface EventDef {
   id: string;
