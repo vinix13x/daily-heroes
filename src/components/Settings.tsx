@@ -202,6 +202,7 @@ function HeroesTab() {
           <select value={hero.mode} onChange={(e) => set({ mode: e.target.value as AnimMode })}>
             <option value="loop">Sequência animada (quadros em ciclo)</option>
             <option value="poses">Poses (cada quadro é uma pose mantida por alguns segundos)</option>
+            <option value="leader">Líder (olha a equipe de um lado ao outro)</option>
           </select>
         </Field>
         {hero.mode === 'loop' && <Check value={hero.pingpong} onChange={(v) => set({ pingpong: v })} label="Ir e voltar (vai-e-vem suave)" />}

@@ -70,6 +70,8 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
     return { frame: pingpong(seq)[i % pingpong(seq).length], powering: true, hop, breath };
   }
 
+  if (h.mode === 'leader') return leader(inp, breath, speed);
+
   const every = Math.max(4, h.actionEvery) / Math.max(0.3, Math.min(3, inp.globalSpeed));
 
   if (h.mode === 'poses') {
@@ -116,4 +118,44 @@ function hash2mod(seed: number, k: number, m: number): boolean {
   const block = Math.floor(k / m);
   const pick = Math.floor(rand(seed, 7000 + block) * m);
   return k - block * m === pick;
+}
+
+// [quadro, segundos, postura de comando]: varre a equipe da esquerda para a direita,
+// encara de frente, baixa a cabeça como quem dá a ordem e fecha os olhos, confiante.
+const LEADER_CYCLE: [number, number, boolean][] = [
+  [0, 2.6, false],
+  [5, 1.8, false],
+  [6, 1.6, false],
+  [5, 1.0, false],
+  [0, 1.4, false],
+  [1, 1.8, false],
+  [2, 1.6, false],
+  [1, 1.0, false],
+  [0, 1.8, false],
+  [3, 2.4, true],
+  [0, 1.2, false],
+  [4, 2.0, false],
+];
+const LEADER_LEN = LEADER_CYCLE.reduce((a, c) => a + c[1], 0);
+
+function leader(inp: AnimInput, breath: number, speed: number): AnimState {
+  const n = Math.max(1, inp.frameCount);
+  const ok = (f: number) => (f < n ? f : 0);
+  if (inp.celebrate !== null) {
+    // em festa: encara a equipe, postura de comando e um salto de vitória
+    const ce = Math.max(0, inp.celebrate);
+    const hop = ce < 3 ? Math.abs(Math.sin(ce * Math.PI * 1.6)) * 0.06 * (1 - ce / 3) : 0;
+    return { frame: ok(ce < 3 ? 3 : 0), powering: true, hop, breath: 1 + (breath - 1) * 2 };
+  }
+  const t = (inp.t * Math.min(2, speed)) % LEADER_LEN;
+  let acc = 0;
+  for (const [f, d, power] of LEADER_CYCLE) {
+    if (t < acc + d) {
+      const into = t - acc;
+      const hop = power && into < 0.3 ? Math.sin((into / 0.3) * Math.PI) * 0.03 : 0;
+      return { frame: ok(f), powering: power, hop, breath: 1 + (breath - 1) * 2 };
+    }
+    acc += d;
+  }
+  return { frame: 0, powering: false, hop: 0, breath };
 }

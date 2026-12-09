@@ -38,12 +38,13 @@ export const PLATFORMS: Platform[] = [
   P('p9', 'Piso · esquerda (frente)', 440, 862, 0.2),
   P('p10', 'Piso · direita (frente)', 1235, 862, 0.2),
   P('p11', 'Disco central', 836, 772, 0.18),
+  P('p12', 'Mezanino · centro (líder)', 836, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 4;
+export const CONFIG_REV = 5;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -136,9 +137,19 @@ export const DEFAULT_EVENTS: EventDef[] = [
   ev({ id: 'weekend', title: 'FINAL DE SEMANA DESBLOQUEADO', subtitle: 'MISSÃO CUMPRIDA · BOM FIM DE SEMANA!', anchor: 'end', days: [5], style: 'weekend', durationSec: 24 }),
 ];
 
+/**
+ * Líder: no centro do mezanino, olha a equipe de um lado ao outro.
+ * Quadros: 0 frente, 1 olha p/ direita, 2 direita alto, 3 sério (cabeça baixa), 4 olhos fechados, 5 e 6 = 1 e 2 espelhados.
+ */
+export function leaderHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-11', platform: 'p12', mode: 'leader', idle: [0, 1, 2, 3, 4, 5, 6], action: [3] }, 'p12');
+  return { ...h, id: 'lider', name: 'LÍDER', mirror: false, color: '#3dff9a', namePosition: 'above' };
+}
+
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
+  heroes.push(leaderHero());
   return {
     version: 1,
     rev: CONFIG_REV,

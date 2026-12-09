@@ -37,7 +37,7 @@ export type SheetRef =
   | { kind: 'builtin'; id: string }
   | { kind: 'custom'; key: string; name: string };
 
-export type AnimMode = 'loop' | 'poses';
+export type AnimMode = 'loop' | 'poses' | 'leader';
 
 export interface HeroConfig {
   id: string;

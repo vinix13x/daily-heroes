@@ -152,6 +152,16 @@ export function Hero({ hero }: { hero: HeroConfig }) {
           ))}
         </div>
       </div>
+      {hero.id === 'lider' && (
+        <div className="leader-bubble" style={{ left: targetH * 0.3, top: -targetH * 1.08, fontSize: Math.round(targetH * 0.1) }}>
+          <svg className="zap-icon" viewBox="0 0 32 32" aria-hidden>
+            <rect width="32" height="32" rx="7" fill="#25b33a" />
+            <path d="M16 6a10 10 0 0 0-8.6 15.1L6 26l5-1.3A10 10 0 1 0 16 6z" fill="none" stroke="#fff" stroke-width="2.4" />
+            <path d="M12.3 11.2c.4-.4 1-.4 1.3.1l1 1.7c.2.4.1.8-.2 1.1l-.6.6c.6 1.4 1.7 2.5 3.1 3.1l.6-.6c.3-.3.8-.4 1.1-.2l1.7 1c.5.3.5.9.1 1.3l-.7.8c-.6.6-1.6.8-2.4.4a10 10 0 0 1-5-5c-.4-.8-.2-1.8.4-2.4z" fill="#fff" />
+          </svg>
+          <span>OLHAR ZAP</span>
+        </div>
+      )}
       <div className="hero-arrive" style={{ width: targetH * 0.55, height: targetH * 1.3 }} />
       <div className="hero-name" style={{ left: nameX - feetX, top: nameY - feetY, fontSize: nameSize, width: nameW }}>
         {hero.name}
