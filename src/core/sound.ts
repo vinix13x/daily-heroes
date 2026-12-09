@@ -52,6 +52,12 @@ export function playEventSound(id: string) {
     tone(784, 0.6, 0.6, 'triangle', 0.15);
     say('Hora da Daily! Vamos aí, heróis!', 1300);
     say('Hora da Daily! Vamos aí!', 5000);
+  } else if (id === 'sorteio') {
+    // rufar de tambor + toque de sorteio + voz
+    for (let i = 0; i < 18; i++) tone(110 + (i % 2) * 8, i * 0.06, 0.07, 'square', 0.1);
+    [659, 784, 988, 1319].forEach((f, i) => tone(f, 1.15 + i * 0.12, 0.3));
+    say('Atenção, Eddson! Hora de sortear a lista do almoço!', 2000);
+    say('Eddson, a lista do almoço! Sorteia aí!', 7500);
   } else if (id === 'dailyEnd') {
     // jingle de vitória + voz
     const mel = [784, 784, 784, 784, 622, 698, 784, 698, 784];

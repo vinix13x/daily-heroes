@@ -45,7 +45,7 @@ export const PLATFORMS: Platform[] = [
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 7;
+export const CONFIG_REV = 8;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -131,6 +131,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   ev({ id: 'start', title: 'MISSÃO INICIADA', subtitle: 'BOM DIA, HERÓIS!', anchor: 'start', style: 'start' }),
   ev({ id: 'daily', title: 'HORA DA DAILY', subtitle: 'TODOS OS HERÓIS NA REUNIÃO!', anchor: 'time', time: '08:17', style: 'daily', durationSec: 30 }),
   ev({ id: 'dailyEnd', title: 'BOM EXPEDIENTE, HERÓIS!', subtitle: 'DAILY ENCERRADA · QUE O DIA DE HOJE SEJA LENDÁRIO!', anchor: 'time', time: '08:30', style: 'kickoff', durationSec: 40 }),
+  ev({ id: 'sorteio', title: 'SORTEAR A LISTA DO ALMOÇO', subtitle: 'EDDSON, É COM VOCÊ!', anchor: 'time', time: '11:00', style: 'custom', durationSec: 30, color: '#ffd23f' }),
   ev({ id: 'lunch', title: 'HORA DE RECARREGAR AS ENERGIAS', subtitle: 'BOM ALMOÇO!', anchor: 'lunchStart', style: 'lunch' }),
   ev({ id: 'return', title: 'HERÓIS DE VOLTA À AÇÃO', subtitle: 'SEGUNDO TEMPO DA MISSÃO', anchor: 'lunchEnd', style: 'return' }),
   ev({ id: 'final', title: 'RETA FINAL', subtitle: '10 MINUTOS PARA ENCERRAR', anchor: 'end', offsetMin: -10, style: 'final' }),
