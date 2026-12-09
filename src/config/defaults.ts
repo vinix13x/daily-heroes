@@ -38,14 +38,15 @@ export const PLATFORMS: Platform[] = [
   P('p9', 'Piso · esquerda (frente)', 440, 862, 0.2),
   P('p10', 'Piso · direita (frente)', 1235, 862, 0.2),
   P('p11', 'Disco central', 836, 772, 0.18),
+  P('p14', 'Disco central · lado esquerdo', 650, 830, 0.18),
   P('p13', 'Mezanino · ao lado do herói 03', 992, 322, 0.165),
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 8;
+export const CONFIG_REV = 9;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -154,10 +155,16 @@ export function laserHero(): HeroConfig {
   return { ...h, id: 'heroi-laser', name: 'HERÓI 11', mirror: false }; // virado para a direita: o laser não cruza a emenda das TVs
 }
 
+/** Herói 12: gigante verde no lado esquerdo do disco central. 0–2 parado; 3–4 se agacha, 5 grito, 7 soco no chão, 8 pedra, 9 aura. */
+export function hulkHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-13', platform: 'p14', mode: 'loop', idle: [0, 1, 2], action: [3, 4, 5, 7, 8, 9], speed: 0.5, actionEvery: 15 }, 'p14');
+  return { ...h, id: 'heroi-verde', name: 'HERÓI 12', mirror: false };
+}
+
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
-  heroes.push(leaderHero(), laserHero());
+  heroes.push(leaderHero(), laserHero(), hulkHero());
   return {
     version: 1,
     rev: CONFIG_REV,
