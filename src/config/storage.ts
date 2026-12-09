@@ -61,6 +61,11 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 5 && !out.heroes.some((h) => h.id === 'lider')) {
     out.heroes = [...out.heroes, def.heroes.find((h) => h.id === 'lider')!];
   }
+  if (rev < 6) {
+    // líder saiu da emenda central das TVs
+    const l = def.heroes.find((h) => h.id === 'lider')!;
+    out.heroes = out.heroes.map((h) => (h.id === 'lider' ? { ...h, x: l.x, y: l.y, namePosition: l.namePosition } : h));
+  }
   if (rev < 4) {
     const end = def.events.find((e) => e.id === 'dailyEnd')!;
     out.events = out.events.map((e) => (e.id === 'dailyEnd' ? { ...end, enabled: e.enabled } : e));

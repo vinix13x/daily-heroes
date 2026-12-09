@@ -38,13 +38,13 @@ export const PLATFORMS: Platform[] = [
   P('p9', 'Piso · esquerda (frente)', 440, 862, 0.2),
   P('p10', 'Piso · direita (frente)', 1235, 862, 0.2),
   P('p11', 'Disco central', 836, 772, 0.18),
-  P('p12', 'Mezanino · centro (líder)', 836, 322, 0.165),
+  P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 5;
+export const CONFIG_REV = 6;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -143,7 +143,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
  */
 export function leaderHero(): HeroConfig {
   const h = hero(0, { sheet: 'heroi-11', platform: 'p12', mode: 'leader', idle: [0, 1, 2, 3, 4, 5, 6], action: [3] }, 'p12');
-  return { ...h, id: 'lider', name: 'LÍDER', mirror: false, color: '#3dff9a', namePosition: 'above' };
+  return { ...h, id: 'lider', name: 'LÍDER', mirror: false, color: '#3dff9a' };
 }
 
 export function defaultConfig(): AppConfig {
