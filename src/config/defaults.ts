@@ -41,14 +41,15 @@ export const PLATFORMS: Platform[] = [
   P('p14', 'Disco central · lado esquerdo', 650, 830, 0.18),
   P('p15', 'Disco central · lado direito', 1022, 830, 0.18),
   P('p16', 'Piso · canto esquerdo (frente)', 85, 912, 0.18),
+  P('p17', 'Piso · canto direito (frente)', 1580, 912, 0.215),
   P('p13', 'Mezanino · ao lado do herói 03', 992, 322, 0.165),
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 11;
+export const CONFIG_REV = 12;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -175,10 +176,16 @@ export function panteraHero(): HeroConfig {
   return { ...h, id: 'heroi-pantera', name: 'HERÓI 14', mirror: false };
 }
 
+/** Herói 15: traje azul e vermelho com estrela, canto da frente à direita, virada para o centro. Poses: 0–3 parado; 4 brilho, 5 decolando, 6 rajada, 7 voo, 8 pouso, 9 aura. */
+export function estrelaHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-16', platform: 'p17', mode: 'poses', idle: [0, 1, 2, 3], action: [4, 5, 6, 7, 8, 9] }, 'p17');
+  return { ...h, id: 'heroi-estrela', name: 'HERÓI 15' };
+}
+
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
-  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero());
+  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero());
   return {
     version: 1,
     rev: CONFIG_REV,

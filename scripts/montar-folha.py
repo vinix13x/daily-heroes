@@ -4,9 +4,13 @@ import sys, numpy as np
 from PIL import Image, ImageFilter
 from collections import deque
 inp, out = sys.argv[1], sys.argv[2]
-cut = int(sys.argv[3]) if len(sys.argv) > 3 else 470
+# 3º argumento: corte x do retrato (cartela com retrato em altura cheia) ou "x0,y0,x1,y1" (retrato só num canto)
+arg = sys.argv[3] if len(sys.argv) > 3 else '470'
 A = np.array(Image.open(inp).convert('RGBA')); H, W = A.shape[:2]
-A[:, :cut - 70, 3] = 0
+if ',' in arg:
+  rx0, ry0, rx1, ry1 = map(int, arg.split(',')); A[ry0:ry1, rx0:rx1, 3] = 0; cut = -1
+else:
+  cut = int(arg); A[:, :cut - 70, 3] = 0
 m = A[:, :, 3] > 90
 lab = -np.ones((H, W), int); comps = []
 for y in range(H):
