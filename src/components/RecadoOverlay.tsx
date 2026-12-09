@@ -4,7 +4,6 @@ import type { HeroConfig } from '../config/types';
 import { ouvirRecados, type Recado } from '../core/recado';
 import { playRecado } from '../core/sound';
 import { config, useStore } from '../state/store';
-import { lines } from './EventOverlay';
 import { SeamLine, textWidth } from './wall';
 
 // ------------------------------------------------------------ estado (um só, mesmo com várias cenas na parede)
@@ -80,64 +79,99 @@ export function useFoco(): Foco | null {
 
 // ------------------------------------------------------------ recado na tela
 
+/**
+ * Quebra o recado em linhas que cabem numa TV só (largura w, altura h): maior letra possível,
+ * alinhado à esquerda, nunca atravessando a emenda entre as TVs.
+ */
+function caberNaTv(texto: string, w: number, h: number): { size: number; linhas: string[] } {
+  const palavras = texto.split(/\s+/).filter(Boolean);
+  for (let size = 170; size >= 48; size -= 6) {
+    const max = Math.max(1, Math.floor(w / textWidth('M', size)));
+    const linhas: string[] = [];
+    let cur = '';
+    for (let p of palavras) {
+      while (p.length > max) {
+        if (cur) linhas.push(cur), (cur = '');
+        linhas.push(p.slice(0, max));
+        p = p.slice(max);
+      }
+      const prox = cur ? `${cur} ${p}` : p;
+      if (prox.length <= max) cur = prox;
+      else {
+        linhas.push(cur);
+        cur = p;
+      }
+    }
+    if (cur) linhas.push(cur);
+    if (linhas.length * size * 1.3 <= h) return { size, linhas };
+  }
+  const size = 48;
+  const max = Math.floor(w / textWidth('M', size));
+  return { size, linhas: [texto.slice(0, max * 6)].flatMap((t) => t.match(new RegExp(`.{1,${max}}`, 'g')) ?? []) };
+}
+
 /** Recado do chefe por cima de tudo: faixa amarela piscando, texto grande e voz lendo. */
 export function RecadoOverlay() {
   const recado = useRecado();
   const foco = useFoco();
   if (!recado) return null;
   const hora = new Date(recado.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Fortaleza' });
-  const texto = recado.texto.toUpperCase();
-  const ls = lines(texto);
-  const maxLen = Math.max(...ls.map((l) => textWidth(l, 1)));
-  const size = Math.max(60, Math.min(150, Math.floor(3300 / Math.max(1, maxLen))));
+  // a fonte pixelada não tem todas as letras acentuadas: na tela vai sem acento (a voz lê o original)
+  const texto = normal(recado.texto);
+
+  // a TV do recado fica na coluna oposta à do herói; sem pessoa, em cima à direita
+  const col = foco ? ((1 - foco.col) as 0 | 1) : 1;
+  // com pessoa: recado na outra fileira; sem pessoa: os dois quadros lado a lado na fileira de cima
+  const rowTexto = foco ? 1 - foco.row : 0;
+  const M = 120; // margem dentro da TV
+  const tvX = col * TV_W;
+  const tvY = rowTexto * TV_H;
+  const caixaW = TV_W - 2 * M;
+  const { size, linhas } = caberNaTv(texto, caixaW - 60, TV_H - 2 * M - 220);
   const lineH = size * 1.3;
+  const blocoH = linhas.length * lineH;
+  const textoTop = tvY + M + 120 + (TV_H - 2 * M - 220 - blocoH) / 2;
 
-  if (foco) {
-    // pessoa escolhida: herói ampliado numa TV; ao lado, PARA: NOME; na outra fileira, a faixa com o recado
-    const name = foco.hero.name.toUpperCase();
-    const ladoX = (1 - foco.col) * TV_W + TV_W / 2;
-    const rowTop = foco.row * TV_H;
-    const bandRow = 1 - foco.row;
-    const bTop = bandRow * TV_H + 60;
-    const bH = TV_H - 120;
-    const textTop = bTop + 150 + (bH - 150 - 130 - lineH * ls.length) / 2;
-    const seta = foco.col === 0 ? '◄' : '►';
-    const spot: CSSProperties = {
-      background: `radial-gradient(ellipse 620px 760px at ${foco.fx}px ${foco.fy - 330}px, rgba(255,210,63,0.16) 0%, rgba(2,4,16,0) 45%, rgba(2,4,16,0.66) 75%)`,
-    };
-    const nomeSize = Math.min(150, Math.floor(1600 / Math.max(1, textWidth(name, 1))));
-    return (
-      <div className="recado recado-foco" key={recado.id}>
-        <div className="recado-dim recado-spot" style={spot} />
-        <div className="recado-para-box" style={{ left: (1 - foco.col) * TV_W + 90, top: rowTop + 140, width: TV_W - 180, height: TV_H - 280 }} />
-        <SeamLine className="recado-badge" text="!! RECADO DO CHEFE !!" cx={ladoX} y={rowTop + 230} fontSize={56} maxHalf={800} />
-        <SeamLine className="recado-para-label" text="PARA" cx={ladoX} y={rowTop + 400} fontSize={64} maxHalf={800} />
-        <SeamLine className="recado-nome" text={name} cx={ladoX} y={rowTop + 520} fontSize={nomeSize} maxHalf={850} />
-        <SeamLine className="recado-seta" text={foco.col === 0 ? `${seta}${seta}${seta}` : `${seta}${seta}${seta}`} cx={ladoX} y={rowTop + 560 + nomeSize + 40} fontSize={90} maxHalf={800} />
-        <div className="recado-band" style={{ top: bTop, height: bH }} />
-        {ls.map((l, i) => (
-          <SeamLine key={i} className="recado-texto" text={l} cx={SCENE_W / 2} y={textTop + i * lineH} fontSize={size} maxHalf={1750} />
-        ))}
-        <SeamLine className="recado-hora" text={`ENVIADO ÀS ${hora}`} cx={SCENE_W / 2} y={bTop + bH - 110} fontSize={34} maxHalf={1700} />
-      </div>
-    );
-  }
+  // quadro do "PARA": ao lado do herói (com pessoa) ou na outra TV da faixa (sem pessoa)
+  const infoX = foco ? (1 - foco.col) * TV_W : 0;
+  const infoY = foco ? foco.row * TV_H : 0;
+  const ladoX = infoX + TV_W / 2;
+  const nome = foco ? normal(foco.hero.name) : recado.para ? normal(recado.para) : 'TODOS';
+  const nomeSize = Math.min(150, Math.floor((TV_W - 2 * M - 120) / Math.max(1, textWidth(nome, 1))));
+  const seta = foco ? (foco.col === 0 ? '◄◄◄' : '►►►') : '';
+  const spot: CSSProperties | undefined = foco
+    ? { background: `radial-gradient(ellipse 620px 760px at ${foco.fx}px ${foco.fy - 330}px, rgba(255,210,63,0.16) 0%, rgba(2,4,16,0) 45%, rgba(2,4,16,0.66) 75%)` }
+    : undefined;
+  const left: CSSProperties = { position: 'absolute', whiteSpace: 'pre', lineHeight: 1 };
 
-  // sem pessoa (ou nome não encontrado): faixa central
-  const bottom = 1040;
-  const below = 1120;
-  const top = bottom - lineH * ls.length;
-  const para = recado.para ? `PARA: ${recado.para.toUpperCase()}` : 'ATENÇÃO, HERÓIS!';
   return (
-    <div className="recado" key={recado.id}>
-      <div className="recado-dim" />
-      <div className="recado-band" style={{ top: top - 230, height: below + 260 - (top - 230) }} />
-      <SeamLine className="recado-badge" text="!! RECADO DO CHEFE !!" cx={SCENE_W / 2} y={top - 170} fontSize={64} maxHalf={1700} />
-      {ls.map((l, i) => (
-        <SeamLine key={i} className="recado-texto" text={l} cx={SCENE_W / 2} y={top + i * lineH} fontSize={size} maxHalf={1750} />
+    <div className={`recado${foco ? ' recado-foco' : ''}`} key={recado.id}>
+      <div className={`recado-dim${foco ? ' recado-spot' : ''}`} style={spot} />
+      {/* quadro PARA */}
+      <div className="recado-para-box" style={{ left: infoX + M, top: infoY + M, width: TV_W - 2 * M, height: TV_H - 2 * M }} />
+      <SeamLine className="recado-badge" text="!! RECADO DO CHEFE !!" cx={ladoX} y={infoY + M + 90} fontSize={56} maxHalf={800} />
+      <SeamLine className="recado-para-label" text="PARA" cx={ladoX} y={infoY + M + 260} fontSize={64} maxHalf={800} />
+      <SeamLine className="recado-nome" text={nome} cx={ladoX} y={infoY + M + 380} fontSize={nomeSize} maxHalf={850} />
+      {seta ? (
+        <SeamLine className="recado-seta" text={seta} cx={ladoX} y={infoY + M + 420 + nomeSize + 40} fontSize={90} maxHalf={800} />
+      ) : (
+        <SeamLine className="recado-hora" text={`ENVIADO ÀS ${hora}`} cx={ladoX} y={infoY + M + 460 + nomeSize} fontSize={40} maxHalf={800} />
+      )}
+      {/* recado: inteiro dentro de uma TV, alinhado à esquerda */}
+      <div className="recado-para-box recado-texto-box" style={{ left: tvX + M, top: tvY + M, width: caixaW, height: TV_H - 2 * M }} />
+      <span className="recado-texto-rotulo" style={{ ...left, left: tvX + M + 60, top: tvY + M + 60, fontSize: 40 }}>
+        RECADO:
+      </span>
+      {linhas.map((l, i) => (
+        <span key={i} className="recado-texto" style={{ ...left, left: tvX + M + 60, top: textoTop + i * lineH, fontSize: size }}>
+          {l}
+        </span>
       ))}
-      <SeamLine className="recado-para" text={para} cx={SCENE_W / 2} y={below} fontSize={72} maxHalf={1700} />
-      <SeamLine className="recado-hora" text={`ENVIADO ÀS ${hora}`} cx={SCENE_W / 2} y={below + 120} fontSize={34} maxHalf={1700} />
+      {seta && (
+        <span className="recado-hora" style={{ ...left, left: tvX + M + 60, top: tvY + TV_H - M - 90, fontSize: 34 }}>
+          ENVIADO ÀS {hora}
+        </span>
+      )}
     </div>
   );
 }

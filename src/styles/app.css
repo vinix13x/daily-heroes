@@ -1324,3 +1324,6 @@ p.st-hint {
   animation: badge 1s steps(2, end) infinite;
   pointer-events: none;
 }
+
+.recado-texto-box { animation: recado-in 0.5s steps(4, end) 0.6s both, recado-borda 1s steps(2, end) infinite; }
+.recado-texto-rotulo { color: rgba(255, 255, 255, 0.75); text-shadow: 4px 4px 0 #000; }
