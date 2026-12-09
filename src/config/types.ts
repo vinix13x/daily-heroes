@@ -1,0 +1,109 @@
+export interface DaySchedule {
+  enabled: boolean;
+  start: string; // "HH:MM"
+  lunchStart: string;
+  lunchEnd: string;
+  end: string;
+}
+
+/** index 0 = domingo ... 6 = sábado */
+export type WeekSchedule = DaySchedule[];
+
+export type PeriodId = 'before' | 'morning' | 'lunch' | 'afternoon' | 'after' | 'off';
+
+export type EventAnchor = 'start' | 'lunchStart' | 'lunchEnd' | 'end' | 'time';
+export type EventStyle = 'start' | 'lunch' | 'return' | 'final' | 'done' | 'weekend' | 'custom';
+
+export interface EventDef {
+  id: string;
+  enabled: boolean;
+  title: string;
+  subtitle: string;
+  anchor: EventAnchor;
+  /** used when anchor = 'time' */
+  time: string;
+  /** minutes relative to the anchor (negative = before) */
+  offsetMin: number;
+  /** weekdays (0-6) on which it fires */
+  days: number[];
+  /** optional calendar date: "MM-DD" every year or "YYYY-MM-DD" once */
+  date: string;
+  durationSec: number;
+  style: EventStyle;
+  color: string;
+}
+
+export type SheetRef =
+  | { kind: 'builtin'; id: string }
+  | { kind: 'custom'; key: string; name: string };
+
+export type AnimMode = 'loop' | 'poses';
+
+export interface HeroConfig {
+  id: string;
+  name: string;
+  visible: boolean;
+  sheet: SheetRef | null;
+  /** feet position, fraction of the scene (0-1) */
+  x: number;
+  y: number;
+  /** character height as a fraction of the scene height */
+  height: number;
+  mirror: boolean;
+  /** animation speed multiplier */
+  speed: number;
+  mode: AnimMode;
+  /** frame indices (atlas order) */
+  idle: number[];
+  action: number[];
+  pingpong: boolean;
+  /** seconds between power moves (average) */
+  actionEvery: number;
+  /** '' = automatic (detected from the sprite) */
+  color: string;
+  /** name label vertical offset, fraction of scene height (positive = lower) */
+  nameOffset: number;
+  namePosition: 'below' | 'above';
+  /** analyzer overrides */
+  analyzer: { joinRadius: number; ignorePortrait: boolean };
+}
+
+export interface VideoWallConfig {
+  cols: number;
+  rows: number;
+  /** total physical gap between two adjacent screens, in output pixels */
+  bezelX: number;
+  bezelY: number;
+  /** extra safety margin around seams for essential text, in scene units */
+  safeMargin: number;
+  fit: 'contain' | 'cover';
+  showGuides: boolean;
+}
+
+export interface PeriodLabels {
+  before: string;
+  morning: string;
+  lunch: string;
+  afternoon: string;
+  after: string;
+  off: string;
+}
+
+export interface AppConfig {
+  version: 1;
+  timeZone: string;
+  schedule: WeekSchedule;
+  labels: PeriodLabels;
+  heroes: HeroConfig[];
+  events: EventDef[];
+  videowall: VideoWallConfig;
+  /** global animation speed multiplier */
+  animationSpeed: number;
+  /** 0..1.5 */
+  particleIntensity: number;
+  scanlines: boolean;
+  /** minutes before the end when the clock enters "final stretch" mode */
+  finalStretchMin: number;
+  /** reload the page once a day at this hour ("" = never) – keeps long sessions fresh */
+  dailyReload: string;
+}

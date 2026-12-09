@@ -1,0 +1,73 @@
+import { memo, useMemo } from 'react';
+import background from '../assets/background-clean.png';
+import { SCENE_H, SCENE_W } from '../config/defaults';
+import { mulberry32 } from '../core/rng';
+import { clock, config, useStore } from '../state/store';
+import { EventOverlay } from './EventOverlay';
+import { Hero } from './Hero';
+import { ClockPanel, ScheduleBar } from './Hud';
+
+const K = SCENE_W / 1672;
+
+/** Small ambient life: city windows blinking, hologram screens scanning, floating dust. */
+const Ambient = memo(function Ambient() {
+  const { windows, dust } = useMemo(() => {
+    const r = mulberry32(42);
+    const windows = Array.from({ length: 46 }, () => ({
+      x: (470 + r() * 740) * K,
+      y: (150 + r() * 140) * K,
+      d: 3 + r() * 7,
+      delay: -r() * 10,
+      c: r() < 0.75 ? '#ffd27a' : '#ff9ad5',
+    })).filter((w) => !(w.x > 540 * K && w.x < 1135 * K && w.y > 290 * K));
+    const dust = Array.from({ length: 34 }, () => ({
+      x: r() * SCENE_W,
+      y: 300 + r() * (SCENE_H - 300),
+      s: 4 + Math.round(r() * 4) * 2,
+      d: 14 + r() * 16,
+      delay: -r() * 30,
+    }));
+    return { windows, dust };
+  }, []);
+  return (
+    <div className="ambient">
+      {windows.map((w, i) => (
+        <i key={i} className="amb-window" style={{ left: w.x, top: w.y, background: w.c, animationDuration: `${w.d}s`, animationDelay: `${w.delay}s` }} />
+      ))}
+      <div className="amb-screen" style={{ left: 18 * K, top: 112 * K, width: 200 * K, height: 175 * K }} />
+      <div className="amb-screen" style={{ left: 1452 * K, top: 112 * K, width: 200 * K, height: 175 * K, animationDelay: '-2.3s' }} />
+      {dust.map((d, i) => (
+        <i key={i} className="amb-dust" style={{ left: d.x, top: d.y, width: d.s, height: d.s, animationDuration: `${d.d}s`, animationDelay: `${d.delay}s` }} />
+      ))}
+    </div>
+  );
+});
+
+function SimBadge() {
+  const c = useStore(clock);
+  if (!c.offset || Math.abs(c.offset) < 2000) return null;
+  return <div className="sim-badge">HORÁRIO SIMULADO</div>;
+}
+
+/** The whole 3840×2160 scene. It is rendered once per screen when bezel compensation is on. */
+export function Scene() {
+  const cfg = useStore(config);
+  // draw back-to-front so heroes standing lower (closer to the camera) overlap the ones behind
+  const heroes = [...cfg.heroes].sort((a, b) => a.y - b.y);
+  return (
+    <div className="scene" style={{ width: SCENE_W, height: SCENE_H }}>
+      <img className="scene-bg" src={background} alt="" draggable={false} />
+      <Ambient />
+      <ScheduleBar />
+      <ClockPanel />
+      <div className="heroes">
+        {heroes.map((h) => (
+          <Hero key={h.id} hero={h} />
+        ))}
+      </div>
+      <EventOverlay />
+      {cfg.scanlines && <div className="scanlines" />}
+      <SimBadge />
+    </div>
+  );
+}

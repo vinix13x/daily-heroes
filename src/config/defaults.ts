@@ -1,0 +1,153 @@
+import type { AppConfig, DaySchedule, EventDef, HeroConfig } from './types';
+
+/** Scene design resolution (4K). Every position is expressed relative to it. */
+export const SCENE_W = 3840;
+export const SCENE_H = 2160;
+
+/** The 11 platforms of the background (feet point, fraction of the scene). */
+export interface Platform {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  /** default character height for this depth */
+  height: number;
+  /** characters on the right half face the centre */
+  mirror: boolean;
+}
+
+// measured on the 1672×941 background
+const P = (id: string, label: string, bx: number, by: number, height: number): Platform => ({
+  id,
+  label,
+  x: +(bx / 1672).toFixed(4),
+  y: +(by / 941).toFixed(4),
+  height,
+  mirror: bx > 836,
+});
+
+export const PLATFORMS: Platform[] = [
+  P('p1', 'Mezanino · esquerda externa', 190, 322, 0.15),
+  P('p2', 'Mezanino · esquerda interna', 457, 322, 0.15),
+  P('p3', 'Mezanino · direita interna', 1215, 322, 0.15),
+  P('p4', 'Mezanino · direita externa', 1483, 322, 0.15),
+  P('p5', 'Nível médio · esquerda', 349, 536, 0.165),
+  P('p6', 'Nível médio · direita', 1326, 536, 0.165),
+  P('p7', 'Piso · esquerda (fundo)', 206, 757, 0.19),
+  P('p8', 'Piso · direita (fundo)', 1470, 757, 0.19),
+  P('p9', 'Piso · esquerda (frente)', 440, 862, 0.2),
+  P('p10', 'Piso · direita (frente)', 1235, 862, 0.2),
+  P('p11', 'Disco central', 836, 772, 0.18),
+];
+
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08'];
+
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+interface HeroPreset {
+  mirror?: boolean;
+  sheet: string;
+  platform: string;
+  mode: HeroConfig['mode'];
+  idle: number[];
+  action: number[];
+  pingpong?: boolean;
+  speed?: number;
+  actionEvery?: number;
+}
+
+/**
+ * Animation presets per sheet (frame indices follow the automatic analysis: row by row, left to right).
+ * Sheets made of distinct poses use the "poses" mode (each pose is held for a few seconds);
+ * sheets made of animation sequences use the "loop" mode.
+ */
+const PRESETS: HeroPreset[] = [
+  { sheet: 'heroi-07', platform: 'p1', mode: 'loop', idle: range(0, 3), action: range(4, 7) },
+  { sheet: 'heroi-02', platform: 'p2', mode: 'poses', idle: [0, 1, 2, 3, 4, 8, 9], action: [5, 6, 7] },
+  { sheet: 'heroi-01', platform: 'p3', mirror: false, mode: 'poses', idle: [0, 1, 2, 9], action: [3, 4, 5, 6, 7, 8] },
+  { sheet: 'heroi-03', platform: 'p4', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
+  { sheet: 'heroi-05', platform: 'p5', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
+  { sheet: 'heroi-06', platform: 'p6', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
+  { sheet: 'heroi-04', platform: 'p9', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
+  { sheet: 'heroi-08', platform: 'p10', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
+];
+
+const EMPTY_PLATFORMS = ['p7', 'p8', 'p11'];
+
+export function platformById(id: string): Platform {
+  return PLATFORMS.find((p) => p.id === id) ?? PLATFORMS[0];
+}
+
+function hero(i: number, preset: HeroPreset | null, platformId: string): HeroConfig {
+  const pl = platformById(platformId);
+  return {
+    id: `heroi-${i + 1}`,
+    name: preset ? `HERÓI ${String(i + 1).padStart(2, '0')}` : `VAGA ${String(i + 1).padStart(2, '0')}`,
+    visible: !!preset,
+    sheet: preset ? { kind: 'builtin', id: preset.sheet } : null,
+    x: pl.x,
+    y: pl.y,
+    height: pl.height,
+    mirror: preset?.mirror ?? pl.mirror,
+    speed: preset?.speed ?? 1,
+    mode: preset?.mode ?? 'loop',
+    idle: preset?.idle ?? [],
+    action: preset?.action ?? [],
+    pingpong: preset?.pingpong ?? true,
+    actionEvery: preset?.actionEvery ?? 14,
+    color: '',
+    nameOffset: 0,
+    namePosition: 'below',
+    analyzer: { joinRadius: 0, ignorePortrait: false },
+  };
+}
+
+const workday = (end: string): DaySchedule => ({ enabled: true, start: '08:00', lunchStart: '12:00', lunchEnd: '13:00', end });
+const dayOff = (): DaySchedule => ({ enabled: false, start: '08:00', lunchStart: '12:00', lunchEnd: '13:00', end: '18:00' });
+
+const ev = (e: Partial<EventDef> & Pick<EventDef, 'id' | 'title' | 'anchor' | 'style'>): EventDef => ({
+  enabled: true,
+  subtitle: '',
+  time: '09:00',
+  offsetMin: 0,
+  days: [1, 2, 3, 4, 5],
+  date: '',
+  durationSec: 14,
+  color: '',
+  ...e,
+});
+
+export const DEFAULT_EVENTS: EventDef[] = [
+  ev({ id: 'start', title: 'MISSÃO INICIADA', subtitle: 'BOM DIA, HERÓIS!', anchor: 'start', style: 'start' }),
+  ev({ id: 'lunch', title: 'HORA DE RECARREGAR AS ENERGIAS', subtitle: 'BOM ALMOÇO!', anchor: 'lunchStart', style: 'lunch' }),
+  ev({ id: 'return', title: 'HERÓIS DE VOLTA À AÇÃO', subtitle: 'SEGUNDO TEMPO DA MISSÃO', anchor: 'lunchEnd', style: 'return' }),
+  ev({ id: 'final', title: 'RETA FINAL', subtitle: '10 MINUTOS PARA ENCERRAR', anchor: 'end', offsetMin: -10, style: 'final' }),
+  ev({ id: 'done', title: 'MISSÃO CUMPRIDA', subtitle: 'BOM DESCANSO, HERÓIS!', anchor: 'end', days: [1, 2, 3, 4], style: 'done', durationSec: 20 }),
+  ev({ id: 'weekend', title: 'FINAL DE SEMANA DESBLOQUEADO', subtitle: 'MISSÃO CUMPRIDA · BOM FIM DE SEMANA!', anchor: 'end', days: [5], style: 'weekend', durationSec: 24 }),
+];
+
+export function defaultConfig(): AppConfig {
+  const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
+  EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
+  return {
+    version: 1,
+    timeZone: 'America/Fortaleza',
+    schedule: [dayOff(), workday('18:00'), workday('18:00'), workday('18:00'), workday('18:00'), workday('15:00'), dayOff()],
+    labels: {
+      before: 'TEMPO PARA INICIAR A MISSÃO',
+      morning: 'TEMPO PARA O ALMOÇO',
+      lunch: 'INTERVALO DOS HERÓIS',
+      afternoon: 'TEMPO PARA FINALIZAR A MISSÃO',
+      after: 'MISSÃO CUMPRIDA',
+      off: 'HERÓIS EM DESCANSO',
+    },
+    heroes,
+    events: DEFAULT_EVENTS.map((e) => ({ ...e, days: [...e.days] })),
+    videowall: { cols: 2, rows: 2, bezelX: 0, bezelY: 0, safeMargin: 24, fit: 'contain', showGuides: false },
+    animationSpeed: 1,
+    particleIntensity: 1,
+    scanlines: true,
+    finalStretchMin: 10,
+    dailyReload: '04:00',
+  };
+}

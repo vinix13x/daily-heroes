@@ -1,0 +1,161 @@
+import { useEffect, useMemo, useRef, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
+import { SCENE_H, SCENE_W } from '../config/defaults';
+import type { HeroConfig } from '../config/types';
+import { animate, heroSeed } from '../core/animator';
+import { avoidSeams } from '../core/videowall';
+import { sheetKey } from '../sprites/loader';
+import { onFrame } from '../state/loop';
+import { config, live, sheets, ui, updateHero, useStore } from '../state/store';
+import { textWidth, useWall } from './wall';
+
+const POWER_PARTICLES = 14;
+
+export function Hero({ hero }: { hero: HeroConfig }) {
+  const sheetMap = useStore(sheets);
+  const key = sheetKey(hero.sheet, hero.analyzer);
+  const state = key ? sheetMap[key] : undefined;
+  const sheet = state?.status === 'ready' ? state.sheet : undefined;
+  const uiState = useStore(ui);
+  const wall = useWall();
+  const editing = uiState.settingsOpen && uiState.tab === 'herois';
+  const selected = editing && uiState.selectedHero === hero.id;
+
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const spriteRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef(hero);
+  heroRef.current = hero;
+
+  const seed = useMemo(() => heroSeed(hero), [hero]);
+
+  // ----- per-frame animation (direct DOM writes, no React re-render)
+  useEffect(() => {
+    if (!sheet) return;
+    const { cellW, cellH, cols, frames } = sheet.atlas;
+    let lastFrame = -1;
+    let lastPower = false;
+    let lastTransform = '';
+    // a sheet without chosen frames: first row = idle, other rows = power moves
+    const row0 = frames.map((f, i) => (f.sheetRow === 0 ? i : -1)).filter((i) => i >= 0);
+    const rest = frames.map((f, i) => (f.sheetRow > 0 ? i : -1)).filter((i) => i >= 0);
+    return onFrame((now) => {
+      const h0 = heroRef.current;
+      const h = h0.idle.length || h0.action.length ? h0 : { ...h0, idle: row0, action: rest, speed: h0.speed * (row0.length <= 2 ? 0.45 : 1) };
+      const l = live.get();
+      const cfg = config.get();
+      const working = l.status.period === 'morning' || l.status.period === 'afternoon';
+      const celebrate = l.event ? (now - l.event.startMs) / 1000 : null;
+      const st = animate(h, seed, { t: now / 1000, globalSpeed: cfg.animationSpeed, working, celebrate, frameCount: frames.length });
+      if (st.frame !== lastFrame && spriteRef.current) {
+        const f = frames[st.frame] ?? frames[0];
+        spriteRef.current.style.backgroundPosition = `-${f.col * cellW}px -${f.row * cellH}px`;
+        lastFrame = st.frame;
+      }
+      const hopPx = st.hop * h.height * SCENE_H;
+      const tr = `translate3d(0, ${(-hopPx).toFixed(1)}px, 0) scaleY(${st.breath.toFixed(4)})`;
+      if (tr !== lastTransform && bodyRef.current) {
+        bodyRef.current.style.transform = tr;
+        lastTransform = tr;
+      }
+      if (st.powering !== lastPower && rootRef.current) {
+        rootRef.current.classList.toggle('is-powering', st.powering);
+        lastPower = st.powering;
+      }
+      void cols;
+    });
+  }, [sheet, seed]);
+
+  // ----- drag & wheel in edit mode
+  const drag = useRef<{ x: number; y: number; hx: number; hy: number } | null>(null);
+  const onDown = (e: RPointerEvent) => {
+    if (!editing) return;
+    e.preventDefault();
+    e.stopPropagation();
+    ui.set((u) => ({ ...u, selectedHero: hero.id }));
+    (e.target as Element).setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY, hx: hero.x, hy: hero.y };
+  };
+  const onMove = (e: RPointerEvent) => {
+    const d = drag.current;
+    if (!d || !wall) return;
+    const dx = (e.clientX - d.x) / wall.scale / SCENE_W;
+    const dy = (e.clientY - d.y) / wall.scale / SCENE_H;
+    updateHero(hero.id, { x: +Math.min(1, Math.max(0, d.hx + dx)).toFixed(4), y: +Math.min(1, Math.max(0, d.hy + dy)).toFixed(4) });
+  };
+  const onUp = () => {
+    drag.current = null;
+  };
+  const onWheel = (e: RWheelEvent) => {
+    if (!editing) return;
+    const next = Math.min(0.6, Math.max(0.04, hero.height * (e.deltaY < 0 ? 1.04 : 1 / 1.04)));
+    updateHero(hero.id, { height: +next.toFixed(4) });
+  };
+
+  if (!hero.visible || !hero.sheet) return null;
+
+  const feetX = hero.x * SCENE_W;
+  const feetY = hero.y * SCENE_H;
+  const targetH = hero.height * SCENE_H;
+  const color = hero.color || sheet?.atlas.themeColor || '#5ff7ff';
+
+  // name plate: below (or above) the feet, kept away from the screen divisions
+  const nameSize = Math.round(Math.min(34, Math.max(22, targetH * 0.072)));
+  const nameW = textWidth(hero.name, nameSize) + nameSize * 1.4;
+  const nameX = avoidSeams(feetX - nameW / 2, nameW, wall?.seamsX ?? [], 8, SCENE_W - 8);
+  let nameY = hero.namePosition === 'above' ? feetY - targetH * 1.08 - nameSize * 1.8 : feetY + nameSize * 0.55;
+  nameY += hero.nameOffset * SCENE_H;
+  for (const s of wall?.seamsY ?? []) {
+    const h = nameSize * 1.7;
+    if (nameY < s.center + s.half && nameY + h > s.center - s.half) nameY = s.center + s.half;
+  }
+
+  if (!sheet) {
+    return state?.status === 'error' && editing ? (
+      <div className="hero-error" style={{ left: feetX, top: feetY }}>
+        ⚠ {state.error}
+      </div>
+    ) : null;
+  }
+
+  const { cellW, cellH, refHeight, cols, rows: _rows } = sheet.atlas;
+  void _rows;
+  const scale = targetH / Math.max(1, refHeight);
+  const atlasRows = Math.ceil(sheet.atlas.frames.length / cols);
+  const pad = 4; // transparent padding under each frame in the atlas
+
+  return (
+    <div
+      ref={rootRef}
+      className={`hero ${selected ? 'is-selected' : ''} ${editing ? 'is-editable' : ''}`}
+      style={{ left: feetX, top: feetY, ['--hero-color' as string]: color, ['--hero-h' as string]: `${targetH}px` }}
+    >
+      <div className="hero-glow" style={{ width: targetH * 0.95, height: targetH * 0.16 }} />
+      <div ref={bodyRef} className="hero-body">
+        <div
+          className="hero-sprite-box"
+          style={{ width: cellW, height: cellH, transform: `translate(-50%, ${pad * scale}px) scale(${hero.mirror ? -scale : scale}, ${scale})` }}
+        >
+          <div
+            ref={spriteRef}
+            className="hero-sprite"
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            onWheel={onWheel}
+            style={{ width: cellW, height: cellH, backgroundImage: `url(${sheet.url})`, backgroundSize: `${cellW * cols}px ${cellH * atlasRows}px` }}
+          />
+        </div>
+        <div className="hero-powers" style={{ width: targetH * 0.8, height: targetH }}>
+          {Array.from({ length: POWER_PARTICLES }, (_, i) => (
+            <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${-((i * 0.173) % 1.2)}s`, ['--drift' as string]: `${((i * 53) % 40) - 20}px` }} />
+          ))}
+        </div>
+      </div>
+      <div className="hero-arrive" style={{ width: targetH * 0.55, height: targetH * 1.3 }} />
+      <div className="hero-name" style={{ left: nameX - feetX, top: nameY - feetY, fontSize: nameSize, width: nameW }}>
+        {hero.name}
+      </div>
+    </div>
+  );
+}

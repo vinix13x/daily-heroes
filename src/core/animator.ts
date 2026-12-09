@@ -1,0 +1,119 @@
+import type { HeroConfig } from '../config/types';
+import { hashString, rand } from './rng';
+
+export interface AnimInput {
+  /** seconds (wall clock) */
+  t: number;
+  globalSpeed: number;
+  /** working periods have more power moves */
+  working: boolean;
+  /** seconds since a celebration event started (null = no event) */
+  celebrate: number | null;
+  /** total frames available in the atlas (indices outside are ignored) */
+  frameCount: number;
+}
+
+export interface AnimState {
+  frame: number;
+  powering: boolean;
+  /** vertical hop, as a fraction of the character height (0 = on the ground) */
+  hop: number;
+  /** subtle breathing scale on Y */
+  breath: number;
+}
+
+const BASE_FPS = 7;
+
+function valid(list: number[], n: number): number[] {
+  const out = list.filter((i) => Number.isInteger(i) && i >= 0 && i < n);
+  return out;
+}
+
+function pingpong(seq: number[]): number[] {
+  if (seq.length < 3) return seq;
+  return [...seq, ...seq.slice(1, -1).reverse()];
+}
+
+export function heroSeed(h: HeroConfig): number {
+  return hashString(h.id + '|' + (h.sheet ? JSON.stringify(h.sheet) : ''));
+}
+
+/**
+ * Animation state as a pure function of time. Each hero gets its own phase, speed
+ * jitter and power-move schedule (derived from its id), so they never move in sync.
+ */
+export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState {
+  const n = Math.max(1, inp.frameCount);
+  let idle = valid(h.idle, n);
+  let action = valid(h.action, n);
+  if (!idle.length && !action.length) idle = Array.from({ length: n }, (_, i) => i);
+  if (!idle.length) idle = [action[0]];
+
+  const speed = Math.max(0.05, h.speed * inp.globalSpeed);
+  const jitter = 0.9 + rand(seed, 1) * 0.2;
+  const fps = BASE_FPS * speed * jitter;
+  const phase = rand(seed, 2) * 1000;
+  const t = inp.t + phase;
+  const breath = 1 + 0.009 * Math.sin((inp.t / (2.8 + rand(seed, 3))) * Math.PI * 2 + phase);
+
+  // ---- celebration: everyone powers up and hops, slightly staggered ----
+  if (inp.celebrate !== null) {
+    const ce = inp.celebrate - rand(seed, 4) * 0.8;
+    const hopCycle = 0.62 / Math.min(2, Math.max(0.6, speed));
+    const hop = ce > 0 && ce < 6 ? Math.abs(Math.sin((ce / hopCycle) * Math.PI)) * 0.09 * Math.max(0, 1 - ce / 6) : 0;
+    const seq = action.length ? action : idle;
+    if (h.mode === 'poses') {
+      const k = Math.floor(Math.max(0, ce) / 1.4);
+      return { frame: seq[Math.floor(rand(seed, 500 + k) * seq.length)], powering: true, hop, breath };
+    }
+    const i = Math.floor(Math.max(0, ce) * fps * 1.2);
+    return { frame: pingpong(seq)[i % pingpong(seq).length], powering: true, hop, breath };
+  }
+
+  const every = Math.max(4, h.actionEvery) / Math.max(0.3, Math.min(3, inp.globalSpeed));
+
+  if (h.mode === 'poses') {
+    // each pose is held for a few seconds; one in every few windows is a power pose
+    const hold = (3.2 + rand(seed, 5) * 1.4) / Math.min(3, speed);
+    const k = Math.floor(t / hold);
+    const into = t - k * hold;
+    const actionEveryK = Math.max(2, Math.round(every / hold));
+    const isAction = action.length > 0 && hash2mod(seed, k, actionEveryK) && (inp.working || rand(seed, 900 + k) < 0.35);
+    const list = isAction ? action : idle;
+    let idx = Math.floor(rand(seed, 1000 + k) * list.length);
+    // avoid showing the same pose twice in a row
+    if (!isAction && list.length > 1) {
+      const prev = Math.floor(rand(seed, 1000 + k - 1) * list.length);
+      if (idx === prev) idx = (idx + 1) % list.length;
+    }
+    // a small hop when switching pose (feels like a game character)
+    const hop = into < 0.22 ? Math.sin((into / 0.22) * Math.PI) * 0.025 : 0;
+    return { frame: list[idx], powering: isAction && into > 0.15, hop, breath };
+  }
+
+  // ---- loop mode ----
+  const idleSeq = h.pingpong ? pingpong(idle) : idle;
+  if (action.length) {
+    const period = every * (0.85 + rand(seed, 6) * 0.3);
+    const k = Math.floor(t / period);
+    const actionLen = action.length / fps;
+    const holdLast = 1.1;
+    const dur = actionLen + holdLast;
+    const startOff = rand(seed, 2000 + k) * Math.max(0, period - dur - 0.5);
+    const into = t - k * period - startOff;
+    const enabled = inp.working || rand(seed, 3000 + k) < 0.35;
+    if (enabled && into >= 0 && into < dur) {
+      const i = Math.min(action.length - 1, Math.floor(into * fps));
+      return { frame: action[i], powering: true, hop: 0, breath };
+    }
+  }
+  const i = Math.floor(t * fps) % idleSeq.length;
+  return { frame: idleSeq[i], powering: false, hop: 0, breath };
+}
+
+/** true for exactly one of every `m` consecutive windows (position chosen per block). */
+function hash2mod(seed: number, k: number, m: number): boolean {
+  const block = Math.floor(k / m);
+  const pick = Math.floor(rand(seed, 7000 + block) * m);
+  return k - block * m === pick;
+}
