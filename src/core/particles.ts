@@ -20,6 +20,8 @@ export function presetFor(style: EventStyle, color: string): FxPreset {
   switch (style) {
     case 'start':
       return { palette: ['#5ff7ff', '#a8ffef', '#3dff9a', '#ffffff', '#2fa8ff'], fireworks: 1.2, confetti: 0, sparks: 110, ring: true, streaks: 0 };
+    case 'daily':
+      return { palette: ['#3dff9a', '#5ff7ff', '#ffffff', '#b06bff', '#ffd23f'], fireworks: 0.8, confetti: 50, sparks: 90, ring: true, streaks: 14 };
     case 'lunch':
       return { palette: ['#ffe14d', '#9dff5c', '#ffb02e', '#ffffff'], fireworks: 0.4, confetti: 70, sparks: 140, ring: true, streaks: 0 };
     case 'return':

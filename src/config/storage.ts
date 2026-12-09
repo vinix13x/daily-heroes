@@ -1,4 +1,4 @@
-import { defaultConfig } from './defaults';
+import { CONFIG_REV, defaultConfig } from './defaults';
 import type { AppConfig } from './types';
 
 const KEY = 'daily-heroes:config:v1';
@@ -24,7 +24,33 @@ export function normalizeConfig(raw: unknown): AppConfig {
         }))
       : def.heroes,
   };
-  return cfg;
+  return migrate(cfg, r.rev ?? 1);
+}
+
+/**
+ * Aplica mudanças dos padrões a uma configuração já salva, sem apagar o que foi personalizado.
+ * rev 2: sexta até 17:00, evento da Daily às 08:15, heróis 09 e 10.
+ */
+function migrate(cfg: AppConfig, rev: number): AppConfig {
+  if (rev >= CONFIG_REV) return cfg;
+  const def = defaultConfig();
+  const out = { ...cfg, rev: CONFIG_REV };
+  if (rev < 2) {
+    const fri = out.schedule[5];
+    if (fri && fri.end === '15:00') out.schedule = out.schedule.map((d, i) => (i === 5 ? { ...d, end: '17:00' } : d));
+    if (!out.events.some((e) => e.id === 'daily')) {
+      const daily = def.events.find((e) => e.id === 'daily')!;
+      const i = out.events.findIndex((e) => e.id === 'start');
+      out.events = [...out.events.slice(0, i + 1), daily, ...out.events.slice(i + 1)];
+    }
+    out.heroes = out.heroes.map((h) => {
+      const d = def.heroes.find((x) => x.id === h.id);
+      if (!d || !d.sheet || h.sheet) return h;
+      if (d.sheet.kind === 'builtin' && (d.sheet.id === 'heroi-09' || d.sheet.id === 'heroi-10')) return { ...d };
+      return h;
+    });
+  }
+  return out;
 }
 
 export function loadConfig(): AppConfig {

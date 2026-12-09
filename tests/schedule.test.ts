@@ -55,16 +55,16 @@ describe('periods (Tuesday 2026-12-08)', () => {
 });
 
 describe('friday and weekend', () => {
-  it('friday ends at 15:00', () => {
-    const s = computeStatus(cfg, at('2026-12-11T14:00:00'));
+  it('friday ends at 17:00', () => {
+    const s = computeStatus(cfg, at('2026-12-11T16:00:00'));
     expect(s.period).toBe('afternoon');
     expect(s.remainingMs).toBe(3600_000);
   });
-  it('friday after 15:00 counts down to monday 08:00', () => {
-    const s = computeStatus(cfg, at('2026-12-11T15:00:00'));
+  it('friday after 17:00 counts down to monday 08:00', () => {
+    const s = computeStatus(cfg, at('2026-12-11T17:00:00'));
     expect(s.period).toBe('after');
     expect(s.targetMs).toBe(at('2026-12-14T08:00:00'));
-    expect(formatCountdown(s.remainingMs)).toBe('65:00:00');
+    expect(formatCountdown(s.remainingMs)).toBe('63:00:00');
   });
   it('saturday and sunday are rest days', () => {
     for (const d of ['2026-12-12T10:00:00', '2026-12-13T23:00:00']) {
@@ -92,8 +92,8 @@ describe('events', () => {
     expect(ids('2026-12-08T18:00:02')).toBe('done');
   });
   it('friday end unlocks the weekend (and not the regular one)', () => {
-    expect(ids('2026-12-11T14:50:00')).toBe('final');
-    expect(ids('2026-12-11T15:00:01')).toBe('weekend');
+    expect(ids('2026-12-11T16:50:00')).toBe('final');
+    expect(ids('2026-12-11T17:00:01')).toBe('weekend');
   });
   it('no events on the weekend', () => {
     expect(ids('2026-12-12T08:00:01')).toBe(null);
@@ -125,5 +125,32 @@ describe('config storage', () => {
     expect(c.videowall.cols).toBe(2);
     expect(c.heroes).toHaveLength(11);
     expect(c.schedule).toHaveLength(7);
+  });
+});
+
+describe('rev 2: daily, sexta 17:00, heróis 09 e 10', () => {
+  const ids = (iso: string) => activeEvent(cfg, at(iso))?.def.id ?? null;
+  it('daily dispara às 08:15 nos dias úteis', () => {
+    expect(ids('2026-12-09T08:15:05')).toBe('daily');
+    expect(ids('2026-12-11T08:15:05')).toBe('daily');
+    expect(ids('2026-12-12T08:15:05')).toBe(null);
+  });
+  it('almoço de 12:00 às 13:00', () => {
+    expect(computeStatus(cfg, at('2026-12-09T12:30:00')).period).toBe('lunch');
+    expect(computeStatus(cfg, at('2026-12-09T13:00:00')).period).toBe('afternoon');
+  });
+  it('migra configuração salva antiga sem perder nomes', () => {
+    const old = JSON.parse(JSON.stringify(defaultConfig()));
+    delete old.rev;
+    old.schedule[5].end = '15:00';
+    old.events = old.events.filter((e: { id: string }) => e.id !== 'daily');
+    old.heroes[0].name = 'FULANO';
+    old.heroes[8] = { ...old.heroes[10], id: 'heroi-9', sheet: null, visible: false };
+    const c = normalizeConfig(old);
+    expect(c.schedule[5].end).toBe('17:00');
+    expect(c.events.map((e) => e.id)).toContain('daily');
+    expect(c.heroes[0].name).toBe('FULANO');
+    expect(c.heroes[8].sheet).toEqual({ kind: 'builtin', id: 'heroi-09' });
+    expect(c.rev).toBe(2);
   });
 });

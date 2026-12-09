@@ -12,7 +12,7 @@ export type WeekSchedule = DaySchedule[];
 export type PeriodId = 'before' | 'morning' | 'lunch' | 'afternoon' | 'after' | 'off';
 
 export type EventAnchor = 'start' | 'lunchStart' | 'lunchEnd' | 'end' | 'time';
-export type EventStyle = 'start' | 'lunch' | 'return' | 'final' | 'done' | 'weekend' | 'custom';
+export type EventStyle = 'start' | 'daily' | 'lunch' | 'return' | 'final' | 'done' | 'weekend' | 'custom';
 
 export interface EventDef {
   id: string;
@@ -91,6 +91,8 @@ export interface PeriodLabels {
 
 export interface AppConfig {
   version: 1;
+  /** revisão dos padrões já aplicada a esta configuração (migrações) */
+  rev?: number;
   timeZone: string;
   schedule: WeekSchedule;
   labels: PeriodLabels;

@@ -1058,3 +1058,109 @@ p.st-hint {
   flex: 1;
   font-size: 13px;
 }
+
+/* ---------- Daily (08:15) ---------- */
+.event-daily-badge {
+  color: #3dff9a;
+  text-shadow:
+    0 0 14px #3dff9a,
+    5px 5px 0 #000;
+}
+.event-daily-radar {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 2600px;
+  height: 1460px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 10px solid rgba(61, 255, 154, 0.55);
+  background: conic-gradient(from 0deg, rgba(61, 255, 154, 0.32), transparent 22%);
+  animation:
+    radar 2.4s steps(24, end) infinite,
+    ev-life var(--ev-dur) linear 1 both;
+  mix-blend-mode: screen;
+}
+@keyframes radar {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* ---------- Almoço (12:00–13:00, contínuo) ---------- */
+.lunch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lunch-title {
+  color: #ffd23f;
+  text-shadow:
+    0 0 16px #ffb02e,
+    5px 5px 0 #000;
+  animation: badge 1.6s steps(2, end) infinite;
+}
+.lunch-pct {
+  color: #9dff5c;
+  text-shadow: 4px 4px 0 #000;
+}
+.lunch-battery {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+  border: 12px solid #ffd23f;
+  background: rgba(10, 10, 0, 0.85);
+  box-shadow: 0 0 40px #ffb02e;
+  box-sizing: border-box;
+}
+.lunch-battery::after {
+  content: '';
+  position: absolute;
+  right: -44px;
+  top: 34px;
+  width: 30px;
+  height: 58px;
+  background: #ffd23f;
+}
+.lunch-battery i {
+  flex: 1;
+  background: rgba(157, 255, 92, 0.08);
+}
+.lunch-battery i.is-full {
+  background: #9dff5c;
+}
+.lunch-battery i.is-charging {
+  background: #9dff5c;
+  animation: cell-blink 1s steps(2, end) infinite;
+}
+@keyframes cell-blink {
+  50% {
+    background: rgba(157, 255, 92, 0.15);
+  }
+}
+.lunch-sparks {
+  position: absolute;
+  height: 10px;
+}
+.lunch-sparks i {
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: #9dff5c;
+  animation: lunch-rise 2.8s steps(14, end) infinite;
+}
+.lunch-sparks i:nth-child(3n) {
+  background: #ffe14d;
+}
+@keyframes lunch-rise {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-260px);
+    opacity: 0;
+  }
+}

@@ -110,6 +110,12 @@ export function EventOverlay() {
           </div>
         )}
         {def.style === 'final' && <div className="event-warning" style={anim} />}
+        {def.style === 'daily' && (
+          <div className="event-daily" style={anim}>
+            <div className="event-daily-radar" style={anim} />
+            <SeamLine className="event-badge event-daily-badge" text="» REUNIÃO DIÁRIA «" cx={SCENE_W / 2} y={top - 170} fontSize={44} />
+          </div>
+        )}
         {(def.style === 'weekend' || def.style === 'done') && (
           <div className="event-badge-wrap" style={anim}>
             <SeamLine className="event-badge" text={def.style === 'weekend' ? '» CONQUISTA DESBLOQUEADA «' : '» OBJETIVO CONCLUÍDO «'} cx={SCENE_W / 2} y={top - 170} fontSize={44} />
@@ -122,6 +128,7 @@ export function EventOverlay() {
 
 const STYLE_COLOR: Record<string, string> = {
   start: '#5ff7ff',
+  daily: '#3dff9a',
   lunch: '#ffd23f',
   return: '#ff8a2f',
   final: '#ff3b3b',

@@ -40,7 +40,10 @@ export const PLATFORMS: Platform[] = [
   P('p11', 'Disco central', 836, 772, 0.18),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10'];
+
+/** Revisão atual dos padrões (ver normalizeConfig). */
+export const CONFIG_REV = 2;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -54,6 +57,7 @@ interface HeroPreset {
   pingpong?: boolean;
   speed?: number;
   actionEvery?: number;
+  analyzer?: HeroConfig['analyzer'];
 }
 
 /**
@@ -70,9 +74,13 @@ const PRESETS: HeroPreset[] = [
   { sheet: 'heroi-06', platform: 'p6', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
   { sheet: 'heroi-04', platform: 'p9', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
   { sheet: 'heroi-08', platform: 'p10', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
+  // martelo: 5 quadros parados + golpe (levanta, carrega, raio, giro, volta)
+  { sheet: 'heroi-09', platform: 'p8', mode: 'loop', idle: range(0, 4), action: range(5, 9), speed: 0.8, analyzer: { joinRadius: 0, ignorePortrait: true } },
+  // garras: parado + sequência de golpe, salto e grito
+  { sheet: 'heroi-10', platform: 'p7', mode: 'loop', idle: [0, 1], action: [9, 10, 11, 12, 14, 15, 13, 16, 17], speed: 0.55, actionEvery: 15 },
 ];
 
-const EMPTY_PLATFORMS = ['p7', 'p8', 'p11'];
+const EMPTY_PLATFORMS = ['p11'];
 
 export function platformById(id: string): Platform {
   return PLATFORMS.find((p) => p.id === id) ?? PLATFORMS[0];
@@ -98,7 +106,7 @@ function hero(i: number, preset: HeroPreset | null, platformId: string): HeroCon
     color: '',
     nameOffset: 0,
     namePosition: 'below',
-    analyzer: { joinRadius: 0, ignorePortrait: false },
+    analyzer: preset?.analyzer ?? { joinRadius: 0, ignorePortrait: false },
   };
 }
 
@@ -119,6 +127,7 @@ const ev = (e: Partial<EventDef> & Pick<EventDef, 'id' | 'title' | 'anchor' | 's
 
 export const DEFAULT_EVENTS: EventDef[] = [
   ev({ id: 'start', title: 'MISSÃO INICIADA', subtitle: 'BOM DIA, HERÓIS!', anchor: 'start', style: 'start' }),
+  ev({ id: 'daily', title: 'HORA DA DAILY', subtitle: 'TODOS OS HERÓIS NA REUNIÃO!', anchor: 'time', time: '08:15', style: 'daily', durationSec: 30 }),
   ev({ id: 'lunch', title: 'HORA DE RECARREGAR AS ENERGIAS', subtitle: 'BOM ALMOÇO!', anchor: 'lunchStart', style: 'lunch' }),
   ev({ id: 'return', title: 'HERÓIS DE VOLTA À AÇÃO', subtitle: 'SEGUNDO TEMPO DA MISSÃO', anchor: 'lunchEnd', style: 'return' }),
   ev({ id: 'final', title: 'RETA FINAL', subtitle: '10 MINUTOS PARA ENCERRAR', anchor: 'end', offsetMin: -10, style: 'final' }),
@@ -131,8 +140,9 @@ export function defaultConfig(): AppConfig {
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
   return {
     version: 1,
+    rev: CONFIG_REV,
     timeZone: 'America/Fortaleza',
-    schedule: [dayOff(), workday('18:00'), workday('18:00'), workday('18:00'), workday('18:00'), workday('15:00'), dayOff()],
+    schedule: [dayOff(), workday('18:00'), workday('18:00'), workday('18:00'), workday('18:00'), workday('17:00'), dayOff()],
     labels: {
       before: 'TEMPO PARA INICIAR A MISSÃO',
       morning: 'TEMPO PARA O ALMOÇO',

@@ -6,6 +6,7 @@ import { clock, config, useStore } from '../state/store';
 import { EventOverlay } from './EventOverlay';
 import { Hero } from './Hero';
 import { ClockPanel, ScheduleBar } from './Hud';
+import { LunchAmbient } from './LunchAmbient';
 
 const K = SCENE_W / 1672;
 
@@ -60,6 +61,7 @@ export function Scene() {
       <Ambient />
       <ScheduleBar />
       <ClockPanel />
+      <LunchAmbient />
       <div className="heroes">
         {heroes.map((h) => (
           <Hero key={h.id} hero={h} />

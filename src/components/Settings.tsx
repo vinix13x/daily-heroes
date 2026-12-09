@@ -343,6 +343,7 @@ const ANCHORS: [EventAnchor, string][] = [
 ];
 const STYLES: [EventStyle, string][] = [
   ['start', 'Início (energia ciano)'],
+  ['daily', 'Daily (reunião, radar verde)'],
   ['lunch', 'Recarga (bateria)'],
   ['return', 'De volta à ação'],
   ['final', 'Alerta de reta final'],
