@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 17;
+export const CONFIG_REV = 18;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -75,7 +75,8 @@ interface HeroPreset {
  * sheets made of animation sequences use the "loop" mode.
  */
 const PRESETS: HeroPreset[] = [
-  { sheet: 'heroi-07', platform: 'p1', mode: 'loop', idle: range(0, 3), action: range(4, 7) },
+  // herói 01 (09/12): visor + raio óptico. 0–2 parado; 10–22 mão no visor, carga e disparo (folha montada por scripts/montar-heroi-20.py)
+  { sheet: 'heroi-20', platform: 'p1', mode: 'loop', idle: [0, 1, 2], action: range(10, 22), speed: 0.8, actionEvery: 14 },
   { sheet: 'heroi-02', platform: 'p2', mode: 'poses', idle: [0, 1, 2, 3, 4, 8, 9], action: [5, 6, 7] },
   { sheet: 'heroi-01', platform: 'p3', mirror: false, mode: 'poses', idle: [0, 1, 2, 9], action: [3, 4, 5, 6, 7, 8] },
   { sheet: 'heroi-03', platform: 'p4', mode: 'loop', idle: range(0, 4), action: range(5, 9) },

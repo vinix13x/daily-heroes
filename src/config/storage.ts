@@ -99,6 +99,13 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
     const end = def.events.find((e) => e.id === 'dailyEnd')!;
     out.events = out.events.map((e) => (e.id === 'dailyEnd' ? { ...end, enabled: e.enabled } : e));
   }
+  if (rev < 18) {
+    // herói 01 trocado pelo do visor com raio óptico
+    const d = def.heroes.find((h) => h.id === 'heroi-1')!;
+    out.heroes = out.heroes.map((h) =>
+      h.id === 'heroi-1' ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer } : h,
+    );
+  }
   if (rev < 17) {
     // fundo Syslae: cada herói na cápsula do seu número (feito por último, depois de todos os heróis existirem)
     out.heroes = applyPodLayout(out.heroes);
