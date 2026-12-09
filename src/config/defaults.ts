@@ -40,14 +40,15 @@ export const PLATFORMS: Platform[] = [
   P('p11', 'Disco central', 836, 772, 0.18),
   P('p14', 'Disco central · lado esquerdo', 650, 830, 0.18),
   P('p15', 'Disco central · lado direito', 1022, 830, 0.18),
+  P('p16', 'Piso · canto esquerdo (frente)', 85, 912, 0.18),
   P('p13', 'Mezanino · ao lado do herói 03', 992, 322, 0.165),
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 10;
+export const CONFIG_REV = 11;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -168,10 +169,16 @@ export function mercenarioHero(): HeroConfig {
   return { ...h, id: 'heroi-mercenario', name: 'HERÓI 13' };
 }
 
+/** Herói 14: traje preto e roxo, na frente à esquerda. Poses: 0–3 parado; 4 agachado, 5 corrida, 6 garras no chão, 7 braços cruzados com aura, 8 golpe de garra. */
+export function panteraHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-15', platform: 'p16', mode: 'poses', idle: [0, 1, 2, 3], action: [4, 5, 6, 7, 8] }, 'p16');
+  return { ...h, id: 'heroi-pantera', name: 'HERÓI 14', mirror: false };
+}
+
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
-  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero());
+  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero());
   return {
     version: 1,
     rev: CONFIG_REV,
