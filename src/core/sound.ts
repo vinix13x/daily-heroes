@@ -9,7 +9,37 @@ function ac(): AudioContext | null {
   }
 }
 // desbloqueia o áudio no primeiro clique/tecla (política de autoplay)
-for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => ac(), { once: true });
+const somOuvintes = new Set<() => void>();
+let somLiberado = false;
+function checarSom() {
+  // navigator.userActivation diz se a página já recebeu um clique (o Chrome só toca som depois disso)
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  const ok = ua ? ua.hasBeenActive : ctx?.state === 'running';
+  if (ok !== somLiberado) {
+    somLiberado = ok;
+    somOuvintes.forEach((l) => l());
+  }
+}
+for (const ev of ['pointerdown', 'keydown'])
+  addEventListener(ev, () => {
+    ac();
+    setTimeout(checarSom, 50);
+  });
+// se o Chrome foi aberto com --autoplay-policy=no-user-gesture-required, o áudio já começa liberado
+try {
+  const teste = new AudioContext();
+  if (teste.state === 'running') somLiberado = true;
+  void teste.close();
+} catch {
+  /* sem áudio */
+}
+export const som = {
+  liberado: () => somLiberado,
+  subscribe(l: () => void) {
+    somOuvintes.add(l);
+    return () => somOuvintes.delete(l);
+  },
+};
 
 function tone(freq: number, at: number, len: number, type: OscillatorType = 'square', vol = 0.18) {
   const c = ac();

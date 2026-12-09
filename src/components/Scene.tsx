@@ -1,4 +1,5 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useSyncExternalStore } from 'react';
+import { som } from '../core/sound';
 import background from '../assets/background-syslae.png';
 import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
@@ -45,6 +46,13 @@ const Ambient = memo(function Ambient() {
   );
 });
 
+/** Aviso enquanto o navegador ainda não deixou o painel tocar som (falta um clique). */
+function SomBadge() {
+  const ok = useSyncExternalStore(som.subscribe, som.liberado);
+  if (ok) return null;
+  return <div className="som-badge">SOM DESLIGADO · CLIQUE NA TELA PARA ATIVAR</div>;
+}
+
 function SimBadge() {
   const c = useStore(clock);
   if (!c.offset || Math.abs(c.offset) < 2000) return null;
@@ -77,6 +85,7 @@ export function Scene() {
       <RecadoOverlay />
       {cfg.scanlines && <div className="scanlines" />}
       <SimBadge />
+      <SomBadge />
     </div>
   );
 }
