@@ -43,14 +43,15 @@ export const PLATFORMS: Platform[] = [
   P('p16', 'Piso · canto esquerdo (frente)', 85, 912, 0.18),
   P('p17', 'Piso · canto direito (frente)', 1580, 912, 0.215),
   P('p18', 'Nível médio · esquerda interna', 480, 536, 0.165),
+  P('p19', 'Nível médio · direita interna', 1192, 536, 0.165),
   P('p13', 'Mezanino · ao lado do herói 03', 992, 322, 0.165),
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 13;
+export const CONFIG_REV = 14;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -189,10 +190,16 @@ export function bastoesHero(): HeroConfig {
   return { ...h, id: 'heroi-bastoes', name: 'HERÓI 16', mirror: false };
 }
 
+/** Herói 17: armadura dourada com manopla, nível médio à direita, virado para o centro. 0–2 parado; 3–4 guarda, 5 grito, 6 corrida, 7 soco no chão, 8 manopla brilhando, 9 estalo. */
+export function manoplaHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-18', platform: 'p19', mode: 'poses', idle: [0, 1, 2], action: [3, 4, 5, 6, 7, 8, 9] }, 'p19');
+  return { ...h, id: 'heroi-manopla', name: 'HERÓI 17' };
+}
+
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
-  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero(), bastoesHero());
+  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero(), bastoesHero(), manoplaHero());
   return {
     version: 1,
     rev: CONFIG_REV,
