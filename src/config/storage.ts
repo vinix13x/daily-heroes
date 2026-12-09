@@ -99,7 +99,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
     const end = def.events.find((e) => e.id === 'dailyEnd')!;
     out.events = out.events.map((e) => (e.id === 'dailyEnd' ? { ...end, enabled: e.enabled } : e));
   }
-  if (rev < 16) {
+  if (rev < 17) {
     // fundo Syslae: cada herói na cápsula do seu número (feito por último, depois de todos os heróis existirem)
     out.heroes = applyPodLayout(out.heroes);
   }

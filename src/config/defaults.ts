@@ -52,7 +52,7 @@ export const PLATFORMS: Platform[] = [
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 16;
+export const CONFIG_REV = 17;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -208,26 +208,26 @@ export function formigaHero(): HeroConfig {
  * O número já está na placa da cápsula, então o nome some.
  */
 const POD_XY: [number, number][] = [
-  [145, 384], [308, 384], [471, 384], [1202, 384], [1365, 384], [1528, 384],
-  [177, 560], [330, 560], [483, 560], [1193, 560], [1347, 560], [1500, 560],
-  [140, 742], [306, 742], [471, 742], [1202, 742], [1367, 742], [1534, 742],
+  [168, 321], [292, 321], [416, 321], [1258, 321], [1382, 321], [1506, 321],
+  [173, 675], [298, 675], [425, 675], [1250, 675], [1376, 675], [1503, 675],
+  [167, 840], [305, 840], [443, 840], [1229, 840], [1369, 840], [1507, 840],
 ];
 const POD_OF: Record<string, number> = {
   'heroi-1': 1, 'heroi-2': 2, 'heroi-3': 3, 'heroi-4': 4, 'heroi-5': 5, 'heroi-6': 6, 'heroi-7': 7, 'heroi-8': 8, 'heroi-9': 9, 'heroi-10': 10,
   'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18,
 };
-export const POD_HEIGHT = 0.125;
+export const POD_HEIGHT = 0.1;
 
 /** Põe cada herói na cápsula do seu número, virado para o centro (respeitando quem já vinha espelhado ao contrário). */
 export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
   return heroes.map((h) => {
-    if (h.id === 'lider') return { ...h, x: +(745 / 1672).toFixed(4), y: +(812 / 941).toFixed(4), height: 0.15, mirror: false };
+    if (h.id === 'lider') return { ...h, x: +(745 / 1672).toFixed(4), y: +(815 / 941).toFixed(4), height: 0.14, mirror: false };
     const n = POD_OF[h.id];
     if (!n) return h.sheet ? h : { ...h, visible: false };
     const [bx, by] = POD_XY[n - 1];
     const x = +(bx / 1672).toFixed(4);
     const flipped = h.mirror !== h.x > 0.5; // sprite desenhado olhando para a esquerda
-    return { ...h, x, y: +(by / 941).toFixed(4), height: h.id === 'heroi-estrela' ? 0.135 : POD_HEIGHT, mirror: x > 0.5 !== flipped, namePosition: 'none' };
+    return { ...h, x, y: +(by / 941).toFixed(4), height: (n > 12 ? 0.11 : POD_HEIGHT) * (h.id === 'heroi-estrela' ? 1.08 : 1), mirror: x > 0.5 !== flipped, namePosition: 'none' };
   });
 }
 

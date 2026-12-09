@@ -1232,11 +1232,11 @@ p.st-hint {
   80% { transform: scale(1) rotate(2deg); }
 }
 
-/* fundo Syslae: a barra de horários é mais estreita (bg 585–1093), então o conteúdo encolhe em torno do centro */
+/* fundo Syslae: a barra de horários é mais estreita (bg 605–1070, y 522–600), então o conteúdo encolhe em torno do centro */
 .schedule-bar {
   position: absolute;
   inset: 0;
-  transform: scale(0.78);
-  transform-origin: 1920px 1445px;
+  transform: scale(0.72);
+  transform-origin: 1920px 1288px;
   pointer-events: none;
 }

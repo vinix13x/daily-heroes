@@ -22,19 +22,19 @@ export function ClockPanel() {
 
   // keep the digits above the horizontal division and the texts below it
   const wall = useWall();
-  const PANEL_TOP = 900, PANEL_BOTTOM = 1272;
-  const seam = wall?.seamsY.find((b) => b.center - b.half < PANEL_BOTTOM && b.center + b.half > PANEL_TOP);
-  const above = seam ? seam.center - seam.half : 1050;
-  const below = seam ? seam.center + seam.half : 1100;
-  const dSize = Math.max(60, Math.min(digitSize, above - PANEL_TOP - 4));
-  const digitsY = Math.min(906, above - dSize - 4);
-  const room = PANEL_BOTTOM - Math.max(1100, below + 8);
-  const showProgress = room >= 150;
-  const k = Math.min(1, Math.max(0.5, room / (showProgress ? 150 : 104)));
-  const labelY = Math.max(1108, below + 8);
-  const labelSize = Math.round(46 * k), dateSize = Math.round(28 * k);
-  const dateY = labelY + labelSize + Math.round(26 * k);
-  const progY = dateY + dateSize + 28;
+  // fundo Syslae: painel do relógio em bg 345–490 (cena 794–1128), cortado pela emenda das TVs em 1080.
+  // Data e dígitos ficam acima da emenda; o rótulo do período, abaixo.
+  const seam = wall?.seamsY.find((b) => b.center - b.half < 1128 && b.center + b.half > 830);
+  const above = seam ? seam.center - seam.half : 1076;
+  const below = seam ? seam.center + seam.half : 1080;
+  const dateSize = 22;
+  const dateY = 836;
+  const dSize = Math.max(60, Math.min(digitSize > 112 ? 112 : 98, above - 882 - 6));
+  const digitsY = 882;
+  const labelY = Math.max(1086, below + 6);
+  const labelSize = Math.max(20, Math.min(34, 1124 - labelY));
+  const showProgress = false;
+  const progY = 0;
   return (
     <div className={cls}>
       <SeamLine className="clock-digits" text={digits} cx={CX} y={digitsY} fontSize={dSize} split="chars" letterSpacing={0.06} />
@@ -120,8 +120,8 @@ export function ScheduleBar() {
     <div className="schedule-bar">
       <SeamSides
         cx={CX}
-        y={586 * K}
-        height={(672 - 586) * K}
+        y={522 * K}
+        height={(600 - 522) * K}
         minGap={120}
         left={
           <>
