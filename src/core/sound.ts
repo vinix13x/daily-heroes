@@ -1,0 +1,67 @@
+let ctx: AudioContext | null = null;
+function ac(): AudioContext | null {
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === 'suspended') void ctx.resume();
+    return ctx;
+  } catch {
+    return null;
+  }
+}
+// desbloqueia o áudio no primeiro clique/tecla (política de autoplay)
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => ac(), { once: true });
+
+function tone(freq: number, at: number, len: number, type: OscillatorType = 'square', vol = 0.18) {
+  const c = ac();
+  if (!c) return;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  const t = c.currentTime + at;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  o.stop(t + len + 0.05);
+}
+
+function say(text: string, delayMs: number) {
+  setTimeout(() => {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR';
+      u.rate = 1.05;
+      u.pitch = 1.1;
+      u.volume = 1;
+      const v = speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith('pt'));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch {
+      /* sem voz */
+    }
+  }, delayMs);
+}
+
+export function playEventSound(id: string) {
+  if (id === 'daily') {
+    // fanfarra de chamada + voz
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.25));
+    tone(1047, 0.6, 0.6, 'square', 0.2);
+    tone(784, 0.6, 0.6, 'triangle', 0.15);
+    say('Hora da Daily! Vamos aí, heróis!', 1300);
+    say('Hora da Daily! Vamos aí!', 5000);
+  } else if (id === 'dailyEnd') {
+    // jingle de vitória + voz
+    const mel = [784, 784, 784, 784, 622, 698, 784, 698, 784];
+    const dur = [0.12, 0.12, 0.12, 0.35, 0.35, 0.35, 0.2, 0.12, 0.7];
+    let t = 0;
+    mel.forEach((f, i) => {
+      tone(f, t, dur[i] + 0.05);
+      tone(f / 2, t, dur[i] + 0.05, 'triangle', 0.12);
+      t += dur[i];
+    });
+    say('Daily encerrada! Bora pra missão!', (t + 0.4) * 1000);
+  }
+}

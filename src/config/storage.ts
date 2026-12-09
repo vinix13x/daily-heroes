@@ -50,6 +50,14 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
       return h;
     });
   }
+  if (rev < 3) {
+    out.events = out.events.map((e) => (e.id === 'daily' ? { ...e, time: '08:17' } : e));
+    if (!out.events.some((e) => e.id === 'dailyEnd')) {
+      const end = def.events.find((e) => e.id === 'dailyEnd')!;
+      const i = out.events.findIndex((e) => e.id === 'daily');
+      out.events = [...out.events.slice(0, i + 1), end, ...out.events.slice(i + 1)];
+    }
+  }
   return out;
 }
 

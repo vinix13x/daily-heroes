@@ -4,6 +4,7 @@ import { drawEventFx, presetFor } from '../core/particles';
 import { onFrame } from '../state/loop';
 import { config, live, useStore } from '../state/store';
 import { SeamLine, textWidth, useWall } from './wall';
+import { playEventSound } from '../core/sound';
 
 const FX_W = 960;
 const FX_H = 540;
@@ -65,6 +66,11 @@ export function EventOverlay() {
       ctx.clearRect(0, 0, FX_W, FX_H);
     };
   }, [def, startMs]);
+
+  // som do evento, só quando ele começa agora (não ao recarregar no meio)
+  useEffect(() => {
+    if (def && event && event.elapsedMs < 5000) playEventSound(def.id);
+  }, [def?.id, startMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // CSS animations are synchronised to the event clock once, when the event appears
   // (re-applying a new delay every second would make them jump ahead).
