@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import background from '../assets/background-clean.png';
+import background from '../assets/background-syslae.png';
 import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
 import { clock, config, useStore } from '../state/store';

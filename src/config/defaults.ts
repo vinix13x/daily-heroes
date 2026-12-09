@@ -52,7 +52,7 @@ export const PLATFORMS: Platform[] = [
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 15;
+export const CONFIG_REV = 16;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -203,10 +203,39 @@ export function formigaHero(): HeroConfig {
   return { ...h, id: 'heroi-formiga', name: 'HERÓI 18', mirror: false };
 }
 
+/**
+ * Fundo Syslae (09/12): 18 cápsulas numeradas + disco central. Pés no anel de cada cápsula (px do fundo 1672×941).
+ * O número já está na placa da cápsula, então o nome some.
+ */
+const POD_XY: [number, number][] = [
+  [145, 384], [308, 384], [471, 384], [1202, 384], [1365, 384], [1528, 384],
+  [177, 560], [330, 560], [483, 560], [1193, 560], [1347, 560], [1500, 560],
+  [140, 742], [306, 742], [471, 742], [1202, 742], [1367, 742], [1534, 742],
+];
+const POD_OF: Record<string, number> = {
+  'heroi-1': 1, 'heroi-2': 2, 'heroi-3': 3, 'heroi-4': 4, 'heroi-5': 5, 'heroi-6': 6, 'heroi-7': 7, 'heroi-8': 8, 'heroi-9': 9, 'heroi-10': 10,
+  'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18,
+};
+export const POD_HEIGHT = 0.125;
+
+/** Põe cada herói na cápsula do seu número, virado para o centro (respeitando quem já vinha espelhado ao contrário). */
+export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
+  return heroes.map((h) => {
+    if (h.id === 'lider') return { ...h, x: +(745 / 1672).toFixed(4), y: +(812 / 941).toFixed(4), height: 0.15, mirror: false };
+    const n = POD_OF[h.id];
+    if (!n) return h.sheet ? h : { ...h, visible: false };
+    const [bx, by] = POD_XY[n - 1];
+    const x = +(bx / 1672).toFixed(4);
+    const flipped = h.mirror !== h.x > 0.5; // sprite desenhado olhando para a esquerda
+    return { ...h, x, y: +(by / 941).toFixed(4), height: h.id === 'heroi-estrela' ? 0.135 : POD_HEIGHT, mirror: x > 0.5 !== flipped, namePosition: 'none' };
+  });
+}
+
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
   heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero(), bastoesHero(), manoplaHero(), formigaHero());
+  const laidOut = applyPodLayout(heroes);
   return {
     version: 1,
     rev: CONFIG_REV,
@@ -220,7 +249,7 @@ export function defaultConfig(): AppConfig {
       after: 'MISSÃO CUMPRIDA',
       off: 'HERÓIS EM DESCANSO',
     },
-    heroes,
+    heroes: laidOut,
     events: DEFAULT_EVENTS.map((e) => ({ ...e, days: [...e.days] })),
     videowall: { cols: 2, rows: 2, bezelX: 0, bezelY: 0, safeMargin: 24, fit: 'contain', showGuides: false },
     animationSpeed: 1,

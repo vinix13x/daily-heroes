@@ -250,6 +250,7 @@ function HeroesTab() {
           <select value={hero.namePosition} onChange={(e) => set({ namePosition: e.target.value as HeroConfig['namePosition'] })}>
             <option value="below">abaixo do personagem</option>
             <option value="above">acima do personagem</option>
+            <option value="none">sem nome (a cápsula já mostra o número)</option>
           </select>
         </Field>
         <Field label="Ajuste vertical do nome">

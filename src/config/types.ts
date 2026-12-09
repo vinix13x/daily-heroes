@@ -63,7 +63,7 @@ export interface HeroConfig {
   color: string;
   /** name label vertical offset, fraction of scene height (positive = lower) */
   nameOffset: number;
-  namePosition: 'below' | 'above';
+  namePosition: 'below' | 'above' | 'none';
   /** analyzer overrides */
   analyzer: { joinRadius: number; ignorePortrait: boolean };
 }
