@@ -61,6 +61,9 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 5 && !out.heroes.some((h) => h.id === 'lider')) {
     out.heroes = [...out.heroes, def.heroes.find((h) => h.id === 'lider')!];
   }
+  if (rev < 15 && !out.heroes.some((h) => h.id === 'heroi-formiga')) {
+    out.heroes = [...out.heroes, def.heroes.find((h) => h.id === 'heroi-formiga')!];
+  }
   if (rev < 14 && !out.heroes.some((h) => h.id === 'heroi-manopla')) {
     out.heroes = [...out.heroes, def.heroes.find((h) => h.id === 'heroi-manopla')!];
   }
