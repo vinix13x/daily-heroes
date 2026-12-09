@@ -24,6 +24,13 @@
   .msg { margin-top: 12px; font-size: 14px; min-height: 20px; text-align: center; }
   .msg.ok { color: var(--green); } .msg.err { color: var(--red); }
 
+  .lista { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .arquivo { display: block; border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; color: var(--mute); }
+  .arquivo:hover { border-color: var(--yellow); color: var(--ink); }
+  .arquivo input { display: none; }
+  #listaPrev { display: block; width: 100%; max-height: 320px; object-fit: contain; background: #fff; border-radius: 8px; margin-top: 12px; }
+  #listaPrev[hidden] { display: none; }
+  button.sec { background: transparent; color: var(--red); border: 1px solid var(--red); font-size: 15px; padding: 12px; }
   h2 { font-size: 14px; color: var(--mute); margin: 26px 0 8px; font-weight: 600; }
   /* prévia: o painel em miniatura (16:9) com a faixa do recado */
   .tela { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #23306e 0%, #121845 55%, #0a0d2a 100%); border: 1px solid var(--line); container-type: inline-size; }
@@ -66,6 +73,19 @@
     </div>
   </div>
   <p class="nota">Com uma pessoa escolhida, o painel aproxima a câmera no herói dela e o nome aparece em destaque. No painel toca um alarme curto e a voz lê: “Recado do chefe: …”. Some sozinho depois de 1 minuto.</p>
+  <h2>Lista do almoço</h2>
+  <div class="lista">
+    <p class="nota" style="margin:0 0 10px">Tire uma foto ou escolha a imagem da lista. Ela aparece grande no painel por 25 segundos e depois fica no monitor do canto esquerdo por 1 hora.</p>
+    <label class="arquivo">
+      <input type="file" id="arq" accept="image/*" />
+      <span id="arqNome">Escolher foto da lista</span>
+    </label>
+    <img id="listaPrev" alt="" hidden />
+    <button id="enviarLista" type="button" disabled>Enviar lista para o painel</button>
+    <button id="tirarLista" type="button" class="sec">Tirar lista do painel</button>
+    <div class="msg" id="msgLista" role="status"></div>
+  </div>
+
 </main>
 <script>
   const canalTeste = new URLSearchParams(location.search).get('canal');
@@ -102,6 +122,52 @@
     } catch (err) {
       msg.textContent = 'Não consegui enviar (' + err.message + '). Confira a internet e tente de novo.'; msg.className = 'msg err';
     } finally { $('enviar').disabled = false; }
+  });
+
+  // ---- lista do almoço: reduz a foto no celular antes de mandar (fica leve e chega rápido)
+  let listaBlob = null;
+  function reduzir(file) {
+    return new Promise((ok, erro) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1800;
+        const f = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob((b) => (b ? ok(b) : erro(new Error('imagem inválida'))), 'image/jpeg', 0.88);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => erro(new Error('não consegui abrir a imagem'));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  function avisoLista(t, ok) { $('msgLista').textContent = t; $('msgLista').className = 'msg ' + (ok ? 'ok' : 'err'); }
+  $('arq').addEventListener('change', async () => {
+    const f = $('arq').files[0]; if (!f) return;
+    try {
+      listaBlob = await reduzir(f);
+      $('listaPrev').src = URL.createObjectURL(listaBlob); $('listaPrev').hidden = false;
+      $('arqNome').textContent = 'Trocar foto'; $('enviarLista').disabled = false; avisoLista('', true);
+    } catch (err) { avisoLista(err.message, false); }
+  });
+  $('enviarLista').addEventListener('click', async () => {
+    if (!listaBlob) return;
+    $('enviarLista').disabled = true; avisoLista('Enviando…', true);
+    try {
+      const r = await fetch(URL_CANAL, { method: 'PUT', body: listaBlob, headers: { Filename: 'lista-almoco.jpg', Message: JSON.stringify({ lista: true }) } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      avisoLista('Lista enviada às ' + hora + '. Fica 1 hora no painel.', true);
+    } catch (err) { avisoLista('Não consegui enviar (' + err.message + ').', false); }
+    finally { $('enviarLista').disabled = false; }
+  });
+  $('tirarLista').addEventListener('click', async () => {
+    try {
+      const r = await fetch(URL_CANAL, { method: 'POST', body: JSON.stringify({ lista: false }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      avisoLista('Lista tirada do painel.', true);
+    } catch (err) { avisoLista('Não consegui tirar (' + err.message + ').', false); }
   });
 </script>
 </body>

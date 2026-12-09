@@ -1,11 +1,86 @@
 /**
- * Recados do chefe em tempo real. A página /recado publica no canal do ntfy.sh e o painel escuta por SSE.
- * Corpo da mensagem: {"texto","para","dur"} (dur em segundos; 0 = até apagar) ou {"apagar":true}.
+ * Canal em tempo real do painel (ntfy.sh): a página de avisos publica, o painel escuta por SSE.
+ * Mensagens (JSON no corpo):
+ *  - recado: {"texto","para","dur"} (dur em segundos; 0 = até apagar) ou {"apagar":true}
+ *  - lista do almoço: {"lista":true} com a imagem anexada, ou {"lista":false} para tirar
  */
 export const RECADO_TOPICO = 'daily-heroes-recado-143de78f83775d54f56e';
 // ?canal=xyz na URL troca o canal (para testar sem aparecer no painel da sala)
 const canalTeste = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('canal') : null;
 const BASE = `https://ntfy.sh/${canalTeste && /^[\w-]{8,64}$/.test(canalTeste) ? canalTeste : RECADO_TOPICO}`;
+
+interface EventoCanal {
+  id?: string;
+  time?: number;
+  message?: string;
+  event?: string;
+  attachment?: { url?: string; expires?: number; type?: string };
+}
+/** aoVivo = chegou agora (pode tocar som / animar); false = recuperado ao abrir o painel */
+type OuvinteCanal = (ev: EventoCanal, corpo: Record<string, unknown>, aoVivo: boolean) => void;
+
+// ------------------------------------------------------------ uma conexão só, repartida entre quem escuta
+
+const ouvintesCanal = new Set<OuvinteCanal>();
+let historico: { ev: EventoCanal; corpo: Record<string, unknown> }[] | null = null;
+let ligado = false;
+
+function despachar(ev: EventoCanal, aoVivo: boolean) {
+  if (ev.event && ev.event !== 'message') return;
+  let corpo: Record<string, unknown>;
+  try {
+    corpo = JSON.parse(ev.message ?? '');
+  } catch {
+    return;
+  }
+  if (!corpo || typeof corpo !== 'object') return;
+  if (!aoVivo) historico?.push({ ev, corpo });
+  ouvintesCanal.forEach((l) => l(ev, corpo, aoVivo));
+}
+
+function ligar() {
+  if (ligado) return;
+  ligado = true;
+  historico = [];
+  fetch(`${BASE}/json?poll=1&since=8h`)
+    .then((res) => res.text())
+    .then((txt) => {
+      for (const linha of txt.split('\n')) {
+        if (!linha.trim()) continue;
+        try {
+          despachar(JSON.parse(linha), false);
+        } catch {
+          /* ignora */
+        }
+      }
+    })
+    .catch(() => {});
+  const conectar = () => {
+    const es = new EventSource(`${BASE}/sse`);
+    es.onmessage = (e) => {
+      try {
+        despachar(JSON.parse(e.data), true);
+      } catch {
+        /* ignora */
+      }
+    };
+    es.onerror = () => {
+      // o EventSource já tenta de novo sozinho; se fechar de vez, reabre em 15 s
+      if (es.readyState === EventSource.CLOSED) setTimeout(conectar, 15000);
+    };
+  };
+  conectar();
+}
+
+function ouvirCanal(l: OuvinteCanal): () => void {
+  ouvintesCanal.add(l);
+  // quem chega depois recebe o que já veio do histórico
+  historico?.forEach(({ ev, corpo }) => l(ev, corpo, false));
+  ligar();
+  return () => ouvintesCanal.delete(l);
+}
+
+// ------------------------------------------------------------ recados
 
 export interface Recado {
   id: string;
@@ -13,80 +88,55 @@ export interface Recado {
   para: string;
   /** quando foi enviado (ms) */
   em: number;
-  /** até quando fica na tela (ms); Infinity = até apagar */
+  /** até quando fica na tela (ms) */
   ate: number;
 }
 
-/** aoVivo = chegou agora pelo canal (toca som); false = recuperado ao abrir o painel (só mostra) */
-type Ouvinte = (r: Recado | null, aoVivo: boolean) => void;
-
-function interpretar(ev: { id?: string; time?: number; message?: string; event?: string }): Recado | null | undefined {
-  if (ev.event && ev.event !== 'message') return undefined;
-  try {
-    const m = JSON.parse(ev.message ?? '');
-    if (m.apagar) return null;
-    const texto = String(m.texto ?? '').trim().slice(0, 140);
-    if (!texto) return undefined;
-    const em = (ev.time ?? Date.now() / 1000) * 1000;
-    const dur = Number(m.dur ?? 120);
-    // "até apagar" vale no máximo 8 h, para não ficar preso de um dia para o outro
-    const ate = dur > 0 ? em + dur * 1000 : em + 8 * 3600 * 1000;
-    return { id: String(ev.id ?? em), texto, para: String(m.para ?? '').trim().slice(0, 40), em, ate };
-  } catch {
-    return undefined;
-  }
-}
-
-/** Começa a ouvir. Ao abrir, recupera o último recado ainda válido (o painel pode ter sido recarregado). */
-export function ouvirRecados(cb: Ouvinte): () => void {
-  let fechado = false;
-  let es: EventSource | null = null;
+export function ouvirRecados(cb: (r: Recado | null, aoVivo: boolean) => void): () => void {
   let atual: Recado | null = null;
-  const aplicar = (r: Recado | null | undefined, aoVivo: boolean) => {
-    if (r === undefined) return;
-    if (r && aoVivo) {
-      // chegou agora: conta o tempo pelo relógio deste computador (pode estar adiantado/atrasado)
-      const dur = r.ate - r.em;
-      r = { ...r, em: Date.now(), ate: Date.now() + dur };
+  return ouvirCanal((ev, m, aoVivo) => {
+    let r: Recado | null;
+    if (m.apagar) r = null;
+    else {
+      const texto = String(m.texto ?? '').trim().slice(0, 140);
+      if (!texto) return;
+      const dur = Number(m.dur ?? 120);
+      // aoVivo: conta pelo relógio deste computador (pode estar adiantado/atrasado)
+      const em = aoVivo ? Date.now() : (ev.time ?? Date.now() / 1000) * 1000;
+      // "até apagar" vale no máximo 8 h, para não ficar preso de um dia para o outro
+      const ate = em + (dur > 0 ? dur : 8 * 3600) * 1000;
+      r = { id: String(ev.id ?? em), texto, para: String(m.para ?? '').trim().slice(0, 40), em, ate };
+      if (r.ate < Date.now()) return;
     }
-    if (r && r.ate < Date.now()) return;
+    if (!aoVivo && r === null && !atual) return;
     atual = r;
     cb(r, aoVivo);
-  };
-  fetch(`${BASE}/json?poll=1&since=8h`)
-    .then((res) => res.text())
-    .then((txt) => {
-      if (fechado) return;
-      let ultimo: Recado | null | undefined;
-      for (const linha of txt.split('\n')) {
-        if (!linha.trim()) continue;
-        const r = interpretar(JSON.parse(linha));
-        if (r !== undefined) ultimo = r;
-      }
-      if (ultimo !== undefined && !atual) aplicar(ultimo, false);
-    })
-    .catch(() => {});
-  const conectar = () => {
-    if (fechado) return;
-    es = new EventSource(`${BASE}/sse`);
-    es.onmessage = (e) => {
-      try {
-        aplicar(interpretar(JSON.parse(e.data)), true);
-      } catch {
-        /* ignora */
-      }
-    };
-    es.onerror = () => {
-      // o EventSource já tenta de novo sozinho; se fechar de vez, reabre em 15 s
-      if (es && es.readyState === EventSource.CLOSED) {
-        es = null;
-        setTimeout(conectar, 15000);
-      }
-    };
-  };
-  conectar();
-  return () => {
-    fechado = true;
-    es?.close();
-  };
+  });
+}
+
+// ------------------------------------------------------------ lista do almoço
+
+/** a lista do almoço fica 1 hora no painel */
+export const LISTA_MS = 60 * 60 * 1000;
+
+export interface Lista {
+  id: string;
+  url: string;
+  /** quando foi enviada (ms) */
+  em: number;
+  /** fica no painel por 1 h depois de enviada */
+  ate: number;
+}
+
+export function ouvirLista(cb: (l: Lista | null, aoVivo: boolean) => void): () => void {
+  return ouvirCanal((ev, m, aoVivo) => {
+    if (m.lista === undefined) return;
+    if (m.lista === false) return cb(null, aoVivo);
+    const url = ev.attachment?.url;
+    if (!url || !/^https:\/\/ntfy\.sh\//.test(url)) return;
+    const em = (ev.time ?? Date.now() / 1000) * 1000;
+    const ate = Math.min(em + LISTA_MS, (ev.attachment?.expires ?? Infinity) * 1000);
+    if (ate < Date.now()) return;
+    cb({ id: String(ev.id ?? em), url, em, ate }, aoVivo);
+  });
 }

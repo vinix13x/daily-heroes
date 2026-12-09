@@ -1327,3 +1327,68 @@ p.st-hint {
 
 .recado-texto-box { animation: recado-in 0.5s steps(4, end) 0.6s both, recado-borda 1s steps(2, end) infinite; }
 .recado-texto-rotulo { color: rgba(255, 255, 255, 0.75); text-shadow: 4px 4px 0 #000; }
+
+/* lista do almoço */
+.lista-monitor {
+  position: absolute;
+  z-index: 2;
+  background: #050816;
+  border: 6px solid #ffd23f;
+  box-shadow: 0 0 40px rgba(255, 210, 63, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lista-monitor-titulo {
+  flex: none;
+  background: #ffd23f;
+  color: #0a0b1a;
+  font-size: 22px;
+  text-align: center;
+  padding: 8px 0 6px;
+}
+.lista-monitor img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+.lista-destaque {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 4, 16, 0.7);
+  animation: recado-in 0.4s steps(4, end) both;
+}
+.lista-destaque-box {
+  width: 1600px;
+  height: 900px;
+  background: #050816;
+  border: 14px solid #ffd23f;
+  box-shadow: 0 0 80px rgba(255, 210, 63, 0.6);
+  display: flex;
+  flex-direction: column;
+  animation: slam 0.7s steps(7, end) both;
+}
+.lista-destaque-titulo {
+  flex: none;
+  background: #ffd23f;
+  color: #0a0b1a;
+  font-size: 56px;
+  text-align: center;
+  padding: 22px 0 18px;
+}
+.lista-destaque-box img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  background: #fff;
+}

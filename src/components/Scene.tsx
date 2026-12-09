@@ -5,6 +5,7 @@ import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
 import { clock, config, useStore } from '../state/store';
 import { EventOverlay } from './EventOverlay';
+import { ListaDestaque, ListaMonitor } from './ListaAlmoco';
 import { RecadoOverlay, ZOOM, useFoco } from './RecadoOverlay';
 import { Hero } from './Hero';
 import { ClockPanel, ScheduleBar } from './Hud';
@@ -72,6 +73,7 @@ export function Scene() {
       <div className={`scene-world${foco ? ' zoom' : ''}`} style={world}>
       <img className="scene-bg" src={background} alt="" draggable={false} />
       <Ambient />
+      <ListaMonitor />
       <ScheduleBar />
       <ClockPanel />
       <LunchAmbient />
@@ -82,6 +84,7 @@ export function Scene() {
       </div>
       </div>
       <EventOverlay />
+      <ListaDestaque />
       <RecadoOverlay />
       {cfg.scanlines && <div className="scanlines" />}
       <SimBadge />
