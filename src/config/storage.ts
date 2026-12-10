@@ -144,6 +144,8 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 29) trocarBoneco('heroi-10'); // e o salto com as garras (rev 29)
   // Denis (cápsula 8) trocado pelo uniforme amarelo com capa branca (heroi-28, olha para a direita): 3 s parado respirando, depois os golpes
   if (rev < 31) trocarBoneco('heroi-8'); // e o voo (rev 31)
+  // Matheus (cápsula 6) trocado pela roupa tática preta com rifle (heroi-29, olha para a esquerda): 3 s parado respirando, depois os movimentos
+  if (rev < 33) trocarBoneco('heroi-6'); // e os chutes (rev 33)
   return out;
 }
 

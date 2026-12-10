@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 31;
+export const CONFIG_REV = 33;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -164,6 +164,27 @@ const DENIS: Omit<HeroPreset, 'sheet'> = {
 };
 
 /**
+ * Matheus (heroi-29, 8 quadros, sem retrato). Desenhado olhando para a ESQUERDA (ao contrário dos outros novos):
+ * a plataforma de origem (p6) fica à direita, então mirror: false = não vira na cápsula 6, do lado direito, já de frente para o centro.
+ * Linha 1: 0 parado, 1 rifle na mão, 2 guarda, 3 mira em pé. Linha 2: 4–5 correndo, 6 agachado na poeira, 7 mira ajoelhado.
+ * Linhas 3–4 (scripts/montar-heroi-29.py): 8 guarda, 9–10 sobe o joelho, 11 chute alto, 12 chute baixo, 13 recolhe, 14 pisa na poeira, 15 guarda.
+ * Fica 3 s parado no quadro 0 respirando; depois reveza: rifle, mira, corre, mira ajoelhado / sequência de chutes.
+ */
+const MATHEUS: Omit<HeroPreset, 'sheet'> = {
+  platform: 'p6',
+  mirror: false,
+  mode: 'loop',
+  idle: [0],
+  pingpong: false,
+  action: [1, 2, 1, 3, 3, 3, 4, 5, 4, 5, 6, 7, 7, 7, 6, 1],
+  extraActions: [[8, 9, 10, 11, 11, 10, 12, 12, 13, 14, 15]],
+  speed: 0.7,
+  idleHold: 3,
+  breathe: 2.5,
+  analyzer: { joinRadius: 0, ignorePortrait: true },
+};
+
+/**
  * Animation presets per sheet (frame indices follow the automatic analysis: row by row, left to right).
  * Sheets made of distinct poses use the "poses" mode (each pose is held for a few seconds);
  * sheets made of animation sequences use the "loop" mode.
@@ -177,7 +198,8 @@ const PRESETS: HeroPreset[] = [
   { sheet: 'heroi-25', ...RAMON },
   { sheet: 'heroi-03', platform: 'p4', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
   { sheet: 'heroi-05', platform: 'p5', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
-  { sheet: 'heroi-06', platform: 'p6', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
+  // Matheus (cápsula 6): roupa tática preta, braço metálico e rifle
+  { sheet: 'heroi-29', ...MATHEUS },
   { sheet: 'heroi-04', platform: 'p9', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
   // Denis (cápsula 8): uniforme amarelo com capa branca
   { sheet: 'heroi-28', ...DENIS },
