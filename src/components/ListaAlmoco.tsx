@@ -39,12 +39,12 @@ function useLista() {
 }
 
 /** A lista no monitor da esquerda do cenário (fica lá até sair do ar). */
-export function ListaMonitor() {
+export function ListaMonitor({ rect }: { rect?: { x: number; y: number; w: number; h: number } }) {
   const a = useLista();
   const [falhou, setFalhou] = useState<string | null>(null);
   if (!a || falhou === a.lista.id) return null;
   return (
-    <div className="lista-monitor" style={{ left: MON.x * K, top: MON.y * K, width: MON.w * K, height: MON.h * K }}>
+    <div className="lista-monitor" style={rect ? { left: rect.x, top: rect.y, width: rect.w, height: rect.h } : { left: MON.x * K, top: MON.y * K, width: MON.w * K, height: MON.h * K }}>
       <div className="lista-monitor-titulo">LISTA DO ALMOCO</div>
       <img src={a.lista.url} alt="" draggable={false} onError={() => setFalhou(a.lista.id)} />
     </div>

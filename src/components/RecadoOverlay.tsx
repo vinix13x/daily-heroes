@@ -5,6 +5,8 @@ import { ouvirRecados, type Recado } from '../core/recado';
 import { playRecado } from '../core/sound';
 import { config, useStore } from '../state/store';
 import { SeamLine, textWidth } from './wall';
+import { useCena } from '../core/cena';
+import { heroisNoEscritorio } from '../config/escritorio';
 
 // ------------------------------------------------------------ estado (um só, mesmo com várias cenas na parede)
 
@@ -74,7 +76,8 @@ export function focoDo(recado: Recado | null, heroes: HeroConfig[]): Foco | null
 export function useFoco(): Foco | null {
   const recado = useRecado();
   const cfg = useStore(config);
-  return focoDo(recado, cfg.heroes);
+  const cena = useCena();
+  return focoDo(recado, cena === 'escritorio' ? heroisNoEscritorio(cfg.heroes) : cfg.heroes);
 }
 
 // ------------------------------------------------------------ recado na tela

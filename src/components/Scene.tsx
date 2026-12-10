@@ -1,6 +1,9 @@
 import { memo, useMemo, useSyncExternalStore } from 'react';
 import { som } from '../core/sound';
 import background from '../assets/background-syslae.png';
+import fundoEscritorio from '../assets/fundo-escritorio.png';
+import { ESC_Y0, ESC_S, heroisNoEscritorio } from '../config/escritorio';
+import { useCena } from '../core/cena';
 import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
 import { clock, config, useStore } from '../state/store';
@@ -10,7 +13,7 @@ import { EventOverlay } from './EventOverlay';
 import { ListaDestaque, ListaMonitor } from './ListaAlmoco';
 import { RecadoOverlay, ZOOM, useFoco } from './RecadoOverlay';
 import { Hero } from './Hero';
-import { ClockPanel, ScheduleBar } from './Hud';
+import { ClockPanel, OfficeHud, ScheduleBar } from './Hud';
 import { LunchAmbient } from './LunchAmbient';
 
 const K = SCENE_W / 1672;
@@ -66,18 +69,33 @@ function SimBadge() {
 export function Scene() {
   const cfg = useStore(config);
   // draw back-to-front so heroes standing lower (closer to the camera) overlap the ones behind
-  const heroes = [...cfg.heroes].sort((a, b) => a.y - b.y);
+  const cena = useCena();
+  const escritorio = cena === 'escritorio';
+  const heroes = [...(escritorio ? heroisNoEscritorio(cfg.heroes) : cfg.heroes)].sort((a, b) => a.y - b.y);
   // recado para uma pessoa: a cena dá zoom no herói dela
   const foco = useFoco();
   const world = foco ? { transform: `translate(${foco.tx}px, ${foco.ty}px) scale(${ZOOM})` } : undefined;
   return (
     <div className="scene" style={{ width: SCENE_W, height: SCENE_H }}>
       <div className={`scene-world${foco ? ' zoom' : ''}`} style={world}>
-      <img className="scene-bg" src={background} alt="" draggable={false} />
-      <Ambient />
-      <ListaMonitor />
-      <ScheduleBar />
-      <ClockPanel />
+      <div className="scene-cena" key={cena}>
+      {escritorio ? (
+        <>
+          <img className="scene-bg-escritorio" src={fundoEscritorio} alt="" draggable={false} style={{ top: ESC_Y0, height: SCENE_H - ESC_Y0 }} />
+          <OfficeHud altura={ESC_Y0} />
+          {/* lista do almoço nas TVs da parede da direita */}
+          <ListaMonitor rect={{ x: 1388 * ESC_S, y: ESC_Y0 + 12 * ESC_S, w: 200 * ESC_S, h: 200 * ESC_S }} />
+        </>
+      ) : (
+        <>
+          <img className="scene-bg" src={background} alt="" draggable={false} />
+          <Ambient />
+          <ListaMonitor />
+          <ScheduleBar />
+          <ClockPanel />
+        </>
+      )}
+      </div>
       <LunchAmbient />
       <div className="heroes">
         {heroes.map((h) => (

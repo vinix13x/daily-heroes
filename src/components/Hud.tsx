@@ -148,3 +148,27 @@ export function ScheduleBar() {
     </div>
   );
 }
+
+/** Cena do escritório: faixa de cima com o contador grande e os horários. */
+export function OfficeHud({ altura }: { altura: number }) {
+  const { status } = useStore(live);
+  const p = status.parts;
+  const digits = formatCountdown(status.remainingMs);
+  const urgent = status.finalStretch;
+  const resting = status.period === 'after' || status.period === 'off';
+  const cls = `clock office-clock ${urgent ? 'is-urgent' : ''} ${resting ? 'is-resting' : ''} period-${status.period}`;
+  const date = `${WEEKDAY_NAMES[p.weekday]} · ${pad2(p.day)} ${MONTH_SHORT[p.month - 1]} ${p.year}`;
+  const time = `AGORA ${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`;
+  return (
+    <div className="office-top" style={{ height: altura }}>
+      <div className={cls}>
+        <SeamLine className="clock-label" text={status.label} cx={CX} y={70} fontSize={60} maxHalf={1700} />
+        <SeamLine className="clock-digits" text={digits} cx={CX} y={185} fontSize={digits.length > 8 ? 220 : 260} split="chars" letterSpacing={0.06} />
+        <SeamLine className="clock-date" text={`${date}   ${time}`} cx={CX} y={490} fontSize={38} maxHalf={1700} />
+      </div>
+      <div className="office-schedule" style={{ transform: `translateY(${560 - 522 * K}px) scale(1.7)`, transformOrigin: `${CX}px ${522 * K}px` }}>
+        <ScheduleBar />
+      </div>
+    </div>
+  );
+}

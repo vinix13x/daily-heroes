@@ -220,7 +220,7 @@ const POD_XY: [number, number][] = [
   [172, 675], [298, 675], [425, 675], [1249, 675], [1376, 675], [1502, 675],
   [152, 838], [266, 838], [379, 838], [492, 838], [1184, 838], [1297, 838], [1411, 838], [1524, 838],
 ];
-const POD_OF: Record<string, number> = {
+export const POD_OF: Record<string, number> = {
   'heroi-1': 1, 'heroi-2': 2, 'heroi-3': 3, 'heroi-4': 4, 'heroi-5': 5, 'heroi-6': 6, 'heroi-7': 7, 'heroi-8': 8, 'heroi-9': 9, 'heroi-10': 10,
   'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18, 'heroi-arqueiro': 19,
 };
