@@ -64,6 +64,12 @@ export interface HeroConfig {
   /** name label vertical offset, fraction of scene height (positive = lower) */
   nameOffset: number;
   namePosition: 'below' | 'above' | 'none';
+  /** modo loop: segundos parado no 1º quadro de idle antes de cada ação (a ação passa a ser sempre tocada) */
+  idleHold?: number;
+  /** com idleHold: outras sequências de ação, revezando com `action` a cada ciclo */
+  extraActions?: number[][];
+  /** multiplica a amplitude da respiração (1 = padrão) */
+  breathe?: number;
   /** quadro fixo (briga): o animador não escolhe o quadro */
   quadro?: number;
   /** analyzer overrides */

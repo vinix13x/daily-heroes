@@ -129,6 +129,13 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
     if (!out.heroes.some((h) => h.id === 'heroi-noturno')) out.heroes = [...out.heroes, noturnoHero()];
     out.heroes = applyPodLayout(out.heroes);
   }
+  if (rev < 25) {
+    // Ramon (cápsula 3) trocado pelo simbionte preto (heroi-25, olha para a direita): 5 s parado respirando, depois os golpes
+    const d = def.heroes.find((h) => h.id === 'heroi-3')!;
+    out.heroes = out.heroes.map((h) =>
+      h.id === 'heroi-3' ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, breathe: d.breathe } : h,
+    );
+  }
   return out;
 }
 

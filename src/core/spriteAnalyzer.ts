@@ -363,7 +363,8 @@ export function analyzeSheet(source: RGBAImage, opts: AnalyzeOptions = {}): Shee
   if (blobs.length >= 3 && opts.detectPortrait !== false) {
     const mh = median(blobs.map((b) => b.h));
     const tall = blobs.filter((b) => b.h > mh * portraitFactor).sort((a, b) => b.h - a.h);
-    if (tall.length === 1) {
+    // several tall blobs (standing frames next to crouching ones): the portrait still stands out, at least 1.8× the next one
+    if (tall.length === 1 || (tall.length > 1 && tall[0].h > tall[1].h * 1.8)) {
       const p = tall[0];
       portrait = { x: p.x, y: p.y, w: p.w, h: p.h };
       blobs = blobs.filter((b) => b !== p);

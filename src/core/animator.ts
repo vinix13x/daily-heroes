@@ -54,7 +54,7 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
   const fps = BASE_FPS * speed * jitter;
   const phase = rand(seed, 2) * 1000;
   const t = inp.t + phase;
-  const breath = 1 + 0.009 * Math.sin((inp.t / (2.8 + rand(seed, 3))) * Math.PI * 2 + phase);
+  const breath = 1 + 0.009 * (h.breathe ?? 1) * Math.sin((inp.t / (2.8 + rand(seed, 3))) * Math.PI * 2 + phase);
 
   // ---- celebration: everyone powers up and hops, slightly staggered ----
   if (inp.celebrate !== null) {
@@ -95,6 +95,19 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
 
   // ---- loop mode ----
   const idleSeq = h.pingpong ? pingpong(idle) : idle;
+  if (h.idleHold && action.length) {
+    // parado (respirando) por idleHold segundos, depois uma ação inteira (revezando entre `action` e `extraActions`),
+    // segurando o último quadro um instante
+    const seqs = [action, ...(h.extraActions ?? []).map((s) => valid(s, n)).filter((s) => s.length)];
+    const durs = seqs.map((s) => h.idleHold! + s.length / fps + 1.1);
+    let into = t % durs.reduce((a, d) => a + d, 0);
+    let k = 0;
+    while (into >= durs[k]) into -= durs[k++];
+    if (into < h.idleHold) return { frame: idle[0], powering: false, hop: 0, breath };
+    const seq = seqs[k];
+    const i = Math.min(seq.length - 1, Math.floor((into - h.idleHold) * fps));
+    return { frame: seq[i], powering: true, hop: 0, breath };
+  }
   if (action.length) {
     const period = every * (0.85 + rand(seed, 6) * 0.3);
     const k = Math.floor(t / period);
