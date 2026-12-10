@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 37;
+export const CONFIG_REV = 39;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -343,9 +343,23 @@ export function manoplaHero(): HeroConfig {
   return { ...h, id: 'heroi-manopla', name: 'HERÓI 17' };
 }
 
-/** Rarysson (cápsula 19): arqueiro de roxo e preto. 0–1 parado; 2 andando, 3 correndo, 4 mira ajoelhado, 5 puxa a corda, 6 dispara a flecha, 7 salto, 8 pouso, 9 vitória. Desenhado olhando para a direita. */
+/**
+ * Rarysson (cápsula 19): arqueiro de colete roxo e óculos roxos (heroi-32), desenhado olhando para a direita.
+ * 0 parado com o arco na mão, 1 ergue o arco, 2 pega a flecha na aljava, 3 encaixa a flecha, 4 levanta o arco,
+ * 5 corda puxada mirando, 6 solta a flecha, 7 braço estendido depois do disparo.
+ * Linhas 2–3: 8 em guarda, 9 puxa a corda, 10–11 flecha de energia verde carregando, 12 dispara três flechas,
+ * 13–14 as flechas voando, 15 arco abaixado com faíscas.
+ * Folha montada por: npx tsx scripts/montar-folha-extra.ts src/assets/sprites/heroi-32.png scripts/heroi-32-poses-original.png
+ *   scripts/heroi-32-energia-ajustada.png --por-linha=4 (na ajustada, as flechas soltas do 7º quadro ficam 30 px mais perto do arco)
+ * Fica 3 s parado no quadro 0 respirando; depois reveza: arma, mira e dispara / flecha de energia tripla.
+ */
 export function arqueiroHero(): HeroConfig {
-  const h = hero(0, { sheet: 'heroi-21', platform: 'p20', mode: 'poses', idle: [0, 1, 9], action: [5, 6, 4, 7, 8] }, 'p20');
+  const h = hero(0, {
+    sheet: 'heroi-32', platform: 'p20', mode: 'loop', idle: [0], pingpong: false,
+    action: [1, 2, 3, 4, 5, 5, 5, 5, 6, 6, 7, 7, 7, 1], speed: 0.7, idleHold: 3, breathe: 2.5,
+    extraActions: [[8, 9, 10, 11, 11, 11, 12, 12, 13, 14, 15, 15]],
+    analyzer: { joinRadius: 0, ignorePortrait: true },
+  }, 'p20');
   return { ...h, id: 'heroi-arqueiro', name: 'RARYSSON', mirror: false };
 }
 
