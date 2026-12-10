@@ -350,7 +350,9 @@ export function analyzeSheet(source: RGBAImage, opts: AnalyzeOptions = {}): Shee
     const queue = [...blobs];
     while (queue.length) {
       const b = queue.shift()!;
-      if (b.w > mw * 2.2 && b.h < median(blobs.map((q) => q.h)) * 1.3) {
+      const mh = median(blobs.map((q) => q.h));
+      // a low, long blob is one frame lying down (knocked out), not frames touching side by side
+      if (b.w > mw * 2.2 && b.h < mh * 1.3 && b.h >= mh * 0.75) {
         const parts = splitBySeam(cleaned, labels, b, mw, nextLabel);
         if (parts) { queue.unshift(...parts); continue; }
       }

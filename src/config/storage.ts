@@ -147,6 +147,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   // Matheus (cápsula 6) trocado pela roupa tática preta com rifle (heroi-29, olha para a esquerda): 3 s parado respirando, depois os movimentos
   if (rev < 33) trocarBoneco('heroi-6'); // e os chutes (rev 33)
   // Gabriel (cápsula 12) trocado pela jaqueta preta e óculos (heroi-30, olha para a direita): 3 s parado respirando, depois coça a cabeça
+  if (rev < 42) trocarBoneco('heroi-laser'); // Edson com o uniforme azul (rev 41) e o pescoço esticado (rev 42)
   if (rev < 40) trocarBoneco('heroi-1'); // Carlos com a rajada de laser para cima (rev 40)
   if (rev < 39) trocarBoneco('heroi-arqueiro'); // Rarysson com o novo arqueiro (rev 38) e a flecha de energia (rev 39)
   if (rev < 37) trocarBoneco('heroi-verde'); // transformação (rev 35), forma verde (rev 36), 1 min humano / 5 min verde (rev 37)

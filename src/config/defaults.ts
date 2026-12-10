@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 40;
+export const CONFIG_REV = 42;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -289,10 +289,20 @@ export function leaderHero(): HeroConfig {
   return { ...h, id: 'lider', name: 'LÍDER', mirror: false, color: '#3dff9a' };
 }
 
-/** Herói 11: capa e laser nos olhos, no mezanino direito virado para o centro. Quadros 0–4 parado, 5–9 laser. */
+/** Edson (cápsula 11): uniforme azul com o 4 no peito (heroi-33). Quadros: 0 parado, 1 guarda, 2 punhos erguidos, 3 agachado,
+ * 4 estica o braço, 5–6 braço esticado ao máximo, 7 de pé; 8–15 estica o pescoço (8 de pé, 9 guarda, 10–12 pescoço
+ * esticando até o máximo, 13–14 recolhendo, 15 de pé). Parado 3 s respirando e depois reveza o braço e o pescoço esticados.
+ * Folha montada com: npx tsx scripts/montar-folha-extra.ts src/assets/sprites/heroi-33.png
+ *   scripts/heroi-33-poses-original.png scripts/heroi-33-pescoco-original.png
+ * Na briga com o Gabriel ele usa a folha heroi-34 (briga.ts). */
 export function laserHero(): HeroConfig {
-  const h = hero(0, { sheet: 'heroi-12', platform: 'p13', mode: 'loop', idle: range(0, 4), action: range(5, 9), speed: 0.6, actionEvery: 14 }, 'p13');
-  return { ...h, id: 'heroi-laser', name: 'HERÓI 11', mirror: false }; // virado para a direita: o laser não cruza a emenda das TVs
+  const h = hero(0, {
+    sheet: 'heroi-33', platform: 'p13', mode: 'loop', idle: [0], pingpong: false,
+    action: [1, 2, 2, 3, 4, 5, 6, 6, 6, 5, 4, 7, 7], speed: 0.7, idleHold: 3, breathe: 2.5,
+    extraActions: [[9, 10, 11, 12, 12, 12, 13, 14, 15, 15]],
+    analyzer: { joinRadius: 0, ignorePortrait: true },
+  }, 'p13');
+  return { ...h, id: 'heroi-laser', name: 'EDSON', mirror: false }; // olha para a direita, como antes (a briga depende disso)
 }
 
 /**
