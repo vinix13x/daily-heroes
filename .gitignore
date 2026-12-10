@@ -3,3 +3,7 @@ dist
 release/daily-heroes.html
 sprite-debug
 screens
+.vercel
+
+.vercel
+.env*
