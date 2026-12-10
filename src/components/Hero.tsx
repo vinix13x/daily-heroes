@@ -66,7 +66,8 @@ export function Hero({ hero }: { hero: HeroConfig }) {
         lastFrame = st.frame;
       }
       const hopPx = st.hop * h.height * SCENE_H;
-      const tr = `translate3d(0, ${(-hopPx).toFixed(1)}px, 0) scaleY(${st.breath.toFixed(4)})`;
+      const dxPx = (st.dx ?? 0) * h.height * SCENE_H * (h.mirror ? -1 : 1);
+      const tr = `translate3d(${dxPx.toFixed(1)}px, ${(-hopPx).toFixed(1)}px, 0) scaleY(${st.breath.toFixed(4)})`;
       if (tr !== lastTransform && bodyRef.current) {
         bodyRef.current.style.transform = tr;
         lastTransform = tr;

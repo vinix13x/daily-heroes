@@ -70,6 +70,9 @@ export interface HeroConfig {
   extraActions?: number[][];
   /** com idleHold: altura do quadro acima do chão (fração da altura do herói), para saltos desenhados sem chão */
   lift?: Record<number, number>;
+  /** com idleHold: deslocamento horizontal do quadro (fração da altura do herói; positivo = para onde o desenho olha),
+   * para quadros cujo pé de apoio não fica no meio do corpo (voo deitado) */
+  shift?: Record<number, number>;
   /** multiplica a amplitude da respiração (1 = padrão) */
   breathe?: number;
   /** quadro fixo (briga): o animador não escolhe o quadro */

@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 29;
+export const CONFIG_REV = 31;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -69,6 +69,7 @@ interface HeroPreset {
   idleHold?: number;
   extraActions?: number[][];
   lift?: Record<number, number>;
+  shift?: Record<number, number>;
   breathe?: number;
   analyzer?: HeroConfig['analyzer'];
 }
@@ -139,6 +140,30 @@ const HUDSON: Omit<HeroPreset, 'sheet'> = {
 };
 
 /**
+ * Denis (heroi-28, 16 quadros, sem retrato: o 1º quadro é o mais alto e enganaria a detecção). Desenhado olhando para a direita;
+ * a plataforma de origem (p10) fica à direita, então mirror: true = não vira na cápsula 8, do lado esquerdo.
+ * Linha 1: 0 parado, 1–2 guarda, 3 prepara o soco, 4 soco com a capa esvoaçando, 5 guarda, 6 agachado na poeira, 7 guarda baixa.
+ * Linhas 2–3 (scripts/montar-heroi-28.ts): 8–15 voo deitado com a capa ao vento (80% da escala, para caber na cápsula).
+ * No voo: `lift` o põe no ar balançando de leve e `shift` (calculado pelo script) centraliza o corpo, que se apoiaria pelos pés.
+ * Fica 3 s parado no quadro 0 respirando; depois reveza: golpes / agacha, voa duas voltas e pousa.
+ */
+const DENIS: Omit<HeroPreset, 'sheet'> = {
+  platform: 'p10',
+  mirror: true,
+  mode: 'loop',
+  idle: [0],
+  pingpong: false,
+  action: [1, 2, 3, 4, 4, 4, 5, 6, 6, 7, 7, 1],
+  extraActions: [[7, 6, 8, 9, 10, 11, 12, 13, 14, 15, 8, 9, 10, 11, 12, 13, 14, 15, 6, 7]],
+  lift: { 8: 0.3, 9: 0.32, 10: 0.34, 11: 0.32, 12: 0.3, 13: 0.32, 14: 0.34, 15: 0.32 },
+  shift: { 8: -0.38, 9: -0.34, 10: -0.34, 11: -0.31, 12: -0.28, 13: -0.28, 14: -0.26, 15: -0.29 },
+  speed: 0.7,
+  idleHold: 3,
+  breathe: 2.5,
+  analyzer: { joinRadius: 0, ignorePortrait: true },
+};
+
+/**
  * Animation presets per sheet (frame indices follow the automatic analysis: row by row, left to right).
  * Sheets made of distinct poses use the "poses" mode (each pose is held for a few seconds);
  * sheets made of animation sequences use the "loop" mode.
@@ -154,7 +179,8 @@ const PRESETS: HeroPreset[] = [
   { sheet: 'heroi-05', platform: 'p5', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
   { sheet: 'heroi-06', platform: 'p6', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
   { sheet: 'heroi-04', platform: 'p9', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
-  { sheet: 'heroi-08', platform: 'p10', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
+  // Denis (cápsula 8): uniforme amarelo com capa branca
+  { sheet: 'heroi-28', ...DENIS },
   // martelo: 5 quadros parados + golpe (levanta, carrega, raio, giro, volta)
   { sheet: 'heroi-09', platform: 'p8', mode: 'loop', idle: range(0, 4), action: range(5, 9), speed: 0.8, analyzer: { joinRadius: 0, ignorePortrait: true } },
   // Hudson (cápsula 10): garras, traje amarelo e azul
@@ -191,6 +217,7 @@ function hero(i: number, preset: HeroPreset | null, platformId: string): HeroCon
     ...(preset?.idleHold ? { idleHold: preset.idleHold } : {}),
     ...(preset?.extraActions ? { extraActions: preset.extraActions } : {}),
     ...(preset?.lift ? { lift: preset.lift } : {}),
+    ...(preset?.shift ? { shift: preset.shift } : {}),
     ...(preset?.breathe ?{ breathe: preset.breathe } : {}),
   };
 }
