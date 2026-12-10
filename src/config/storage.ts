@@ -119,6 +119,10 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
     if (!out.heroes.some((h) => h.id === 'heroi-arqueiro')) out.heroes = [...out.heroes, arqueiroHero()];
     out.heroes = applyPodLayout(out.heroes);
   }
+  if (rev < 21) {
+    // Gloria (cápsula 16) saiu da empresa
+    out.heroes = applyPodNames(out.heroes);
+  }
   return out;
 }
 

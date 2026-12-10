@@ -140,3 +140,26 @@ export function ouvirLista(cb: (l: Lista | null, aoVivo: boolean) => void): () =
     cb({ id: String(ev.id ?? em), url, em, ate }, aoVivo);
   });
 }
+
+// ------------------------------------------------------------ despedida (animação sem som)
+
+export interface Despedida {
+  id: string;
+  nome: string;
+  texto: string;
+  ate: number;
+}
+
+/** {"despedida":"GLORIA","texto":"...","dur":300} mostra a homenagem; {"despedida":false} tira. */
+export function ouvirDespedida(cb: (d: Despedida | null) => void): () => void {
+  return ouvirCanal((ev, m, aoVivo) => {
+    if (m.despedida === undefined) return;
+    if (m.despedida === false) return cb(null);
+    const nome = String(m.despedida).trim().slice(0, 24);
+    if (!nome) return;
+    const em = aoVivo ? Date.now() : (ev.time ?? Date.now() / 1000) * 1000;
+    const ate = em + Math.min(Math.max(Number(m.dur ?? 300), 10), 3600) * 1000;
+    if (ate < Date.now()) return;
+    cb({ id: String(ev.id ?? em), nome, texto: String(m.texto ?? 'FOI UM PRAZER TRABALHAR COM VOCE').slice(0, 60), ate });
+  });
+}

@@ -52,7 +52,7 @@ export const PLATFORMS: Platform[] = [
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 20;
+export const CONFIG_REV = 21;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -227,11 +227,16 @@ const POD_OF: Record<string, number> = {
 export const POD_HEIGHT = 0.1;
 
 /** Quem está em cada cápsula (01–18), lista passada em 09/12. */
-export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', 'GLORIA', 'EDUARDO', 'FABIO', 'RARYSSON'];
+export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', '', 'EDUARDO', 'FABIO', 'RARYSSON'];
+
+/** Quem saiu da empresa: o herói some e a cápsula fica vazia (Gloria, cápsula 16, saiu em 10/12). */
+const SAIRAM = new Set(['heroi-bastoes']);
+const tirar = (h: HeroConfig): HeroConfig => ({ ...h, visible: false, name: '' });
 
 /** Nome da pessoa acima da cabeça de cada herói das cápsulas. */
 export function applyPodNames(heroes: HeroConfig[]): HeroConfig[] {
   return heroes.map((h) => {
+    if (SAIRAM.has(h.id)) return tirar(h);
     const n = POD_OF[h.id];
     return n ? { ...h, name: POD_NAMES[n - 1], namePosition: 'above' } : h;
   });
@@ -240,6 +245,7 @@ export function applyPodNames(heroes: HeroConfig[]): HeroConfig[] {
 /** Põe cada herói na cápsula do seu número, virado para o centro (respeitando quem já vinha espelhado ao contrário). */
 export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
   return heroes.map((h) => {
+    if (SAIRAM.has(h.id)) return tirar(h);
     if (h.id === 'lider') return { ...h, x: +(745 / 1672).toFixed(4), y: +(815 / 941).toFixed(4), height: 0.14, mirror: false };
     const n = POD_OF[h.id];
     if (!n) return h.sheet ? h : { ...h, visible: false };

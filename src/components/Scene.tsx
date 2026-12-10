@@ -4,6 +4,7 @@ import background from '../assets/background-syslae.png';
 import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
 import { clock, config, useStore } from '../state/store';
+import { DespedidaOverlay } from './Despedida';
 import { DvdClock } from './DvdClock';
 import { EventOverlay } from './EventOverlay';
 import { ListaDestaque, ListaMonitor } from './ListaAlmoco';
@@ -88,6 +89,7 @@ export function Scene() {
       <EventOverlay />
       <ListaDestaque />
       <RecadoOverlay />
+      <DespedidaOverlay />
       {cfg.scanlines && <div className="scanlines" />}
       <SimBadge />
       <SomBadge />
