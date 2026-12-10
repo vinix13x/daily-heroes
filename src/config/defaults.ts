@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 27;
+export const CONFIG_REV = 29;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -116,6 +116,29 @@ const JEFFERSON: Omit<HeroPreset, 'sheet'> = {
 };
 
 /**
+ * Hudson (heroi-27, 16 quadros, sem retrato: o 1º quadro é o mais alto e enganaria a detecção). Desenhado olhando para a direita.
+ * Linha 1: 0 parado, 1 guarda, 2 avança, 3–4 golpes de garra com rastro, 5 estocada, 6 agachado na poeira, 7 agachado com as garras.
+ * Linha 2 (scripts/montar-heroi-27.ts): 8 parado, 9 agacha, 10 decola, 11 no ar, 12 garras no alto, 13 mergulho, 14 impacto, 15 agachado nos destroços.
+ * Os quadros do salto estão apoiados no chão na folha; a altura no ar vem de `lift` (60% da medida na arte, para caber na cápsula).
+ * Fica 3 s parado no quadro 0 respirando; depois reveza: golpes de garra / salto com as garras.
+ */
+const HUDSON: Omit<HeroPreset, 'sheet'> = {
+  platform: 'p7',
+  mirror: false,
+  mode: 'loop',
+  idle: [0],
+  pingpong: false,
+  action: [1, 2, 3, 4, 5, 5, 4, 3, 6, 6, 7, 7, 1],
+  extraActions: [[9, 9, 10, 11, 12, 12, 13, 14, 14, 15, 15, 9, 8]],
+  // medida na arte: 0.33 / 0.52 / 0.23
+  lift: { 11: 0.2, 12: 0.31, 13: 0.14 },
+  speed: 0.7,
+  idleHold: 3,
+  breathe: 2.5,
+  analyzer: { joinRadius: 0, ignorePortrait: true },
+};
+
+/**
  * Animation presets per sheet (frame indices follow the automatic analysis: row by row, left to right).
  * Sheets made of distinct poses use the "poses" mode (each pose is held for a few seconds);
  * sheets made of animation sequences use the "loop" mode.
@@ -134,8 +157,8 @@ const PRESETS: HeroPreset[] = [
   { sheet: 'heroi-08', platform: 'p10', mode: 'loop', idle: [0, 1], action: [2, 3], speed: 0.45, actionEvery: 16 },
   // martelo: 5 quadros parados + golpe (levanta, carrega, raio, giro, volta)
   { sheet: 'heroi-09', platform: 'p8', mode: 'loop', idle: range(0, 4), action: range(5, 9), speed: 0.8, analyzer: { joinRadius: 0, ignorePortrait: true } },
-  // garras: parado + sequência de golpe, salto e grito
-  { sheet: 'heroi-10', platform: 'p7', mode: 'loop', idle: [0, 1], action: [9, 10, 11, 12, 14, 15, 13, 16, 17], speed: 0.55, actionEvery: 15 },
+  // Hudson (cápsula 10): garras, traje amarelo e azul
+  { sheet: 'heroi-27', ...HUDSON },
 ];
 
 const EMPTY_PLATFORMS = ['p11'];

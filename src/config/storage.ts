@@ -47,7 +47,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
     out.heroes = out.heroes.map((h) => {
       const d = def.heroes.find((x) => x.id === h.id);
       if (!d || !d.sheet || h.sheet) return h;
-      if (d.sheet.kind === 'builtin' && (d.sheet.id === 'heroi-09' || d.sheet.id === 'heroi-10')) return { ...d };
+      if (d.sheet.kind === 'builtin' && (d.sheet.id === 'heroi-09' || d.sheet.id === 'heroi-10' || d.sheet.id === 'heroi-27')) return { ...d };
       return h;
     });
   }
@@ -140,6 +140,8 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 25) trocarBoneco('heroi-3');
   // Jefferson (cápsula 2) trocado pelo traje vermelho com bastões (heroi-26, olha para a direita): 4 s parado respirando, depois os golpes
   if (rev < 27) trocarBoneco('heroi-2'); // e o mortal para trás (rev 27)
+  // Hudson (cápsula 10) trocado pelo traje amarelo e azul com garras (heroi-27, olha para a direita): 3 s parado respirando, depois os golpes
+  if (rev < 29) trocarBoneco('heroi-10'); // e o salto com as garras (rev 29)
   return out;
 }
 
