@@ -4,6 +4,7 @@ import background from '../assets/background-syslae.png';
 import fundoEscritorio from '../assets/fundo-escritorio.png';
 import { ESC_Y0, ESC_S, heroisNoEscritorio } from '../config/escritorio';
 import { useCena } from '../core/cena';
+import { aplicarBriga, useBriga } from '../core/briga';
 import { SCENE_H, SCENE_W } from '../config/defaults';
 import { mulberry32 } from '../core/rng';
 import { clock, config, useStore } from '../state/store';
@@ -71,7 +72,8 @@ export function Scene() {
   // draw back-to-front so heroes standing lower (closer to the camera) overlap the ones behind
   const cena = useCena();
   const escritorio = cena === 'escritorio';
-  const heroes = [...(escritorio ? heroisNoEscritorio(cfg.heroes) : cfg.heroes)].sort((a, b) => a.y - b.y);
+  const briga = useBriga();
+  const heroes = aplicarBriga(escritorio ? heroisNoEscritorio(cfg.heroes) : cfg.heroes, briga).sort((a, b) => a.y - b.y);
   // recado para uma pessoa: a cena dá zoom no herói dela
   const foco = useFoco();
   const world = foco ? { transform: `translate(${foco.tx}px, ${foco.ty}px) scale(${ZOOM})` } : undefined;

@@ -64,6 +64,8 @@ export interface HeroConfig {
   /** name label vertical offset, fraction of scene height (positive = lower) */
   nameOffset: number;
   namePosition: 'below' | 'above' | 'none';
+  /** quadro fixo (briga): o animador não escolhe o quadro */
+  quadro?: number;
   /** analyzer overrides */
   analyzer: { joinRadius: number; ignorePortrait: boolean };
 }

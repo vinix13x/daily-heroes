@@ -1,0 +1,44 @@
+==================== 1. EDSON ====================
+
+IMAGEM DE REFERENCIA PARA ANEXAR:
+C:\Users\vini9\Documents\daily-heroes\scripts\heroi-12-original.png
+
+PROMPT:
+Use a imagem anexada como referência exata do personagem: mesmo rosto, cabelo, barba, uniforme azul com detalhes vermelhos, ombreiras douradas, luvas e botas vermelhas e capa vermelha e branca. Mesmo estilo pixel art chibi e mesmo tamanho de personagem.
+
+Crie uma folha de sprites de luta com 10 quadros, em 2 fileiras de 5, fundo preto sólido (#000000). Sem retrato, sem texto, sem números, sem molduras, sem sombra no chão. Cada quadro bem separado do outro, sem nada encostando. Em todos os quadros o personagem está virado para a DIREITA e os pés ficam na mesma linha de base. Todos os efeitos (laser, poeira, estrelinhas) ficam dentro do espaço do próprio quadro.
+
+Ordem dos quadros:
+1. Guarda de luta, punhos fechados, encarando para a direita, cara de bravo
+2. Provocação: aponta o dedo para frente e faz careta
+3. Correndo para frente, capa voando para trás
+4. Soco voador para a direita, braço esticado, risquinhos de velocidade
+5. Levando um soco: corpo jogado para trás, cabeça virada, estrelinhas de impacto
+6. Olhos brilhando vermelho e disparando um laser curto para a direita (o feixe cabe no quadro)
+7. Atingido por uma onda de choque verde: arrastado para trás, cabelo bagunçado, fumacinha
+8. Caído sentado no chão, tonto, estrelinhas girando na cabeça
+9. Levantando com raiva, punho erguido
+10. Final engraçado: braços cruzados, emburrado, olhando de lado
+
+
+==================== 2. GABRIEL ====================
+
+IMAGEM DE REFERENCIA PARA ANEXAR:
+C:\Users\vini9\Documents\daily-heroes\scripts\heroi-13-original.png
+
+PROMPT:
+Use a imagem anexada como referência exata do personagem: mesmo rosto, cabelo cacheado, óculos, gigante verde musculoso e calça roxa rasgada. Mesmo estilo pixel art chibi e mesmo tamanho de personagem.
+
+Crie uma folha de sprites de luta com 10 quadros, em 2 fileiras de 5, fundo preto sólido (#000000). Sem retrato, sem texto, sem números, sem molduras, sem sombra no chão. Cada quadro bem separado do outro, sem nada encostando. Em todos os quadros o personagem está virado para a ESQUERDA e os pés ficam na mesma linha de base. Todos os efeitos (poeira, pedrinhas, onda de choque, estrelinhas) ficam dentro do espaço do próprio quadro.
+
+Ordem dos quadros:
+1. Guarda de luta, punhos fechados, encarando para a esquerda, cara de bravo
+2. Provocação: bate no peito e grita
+3. Avançando para a esquerda com passos pesados, poeira nos pés
+4. Soco gigante para a esquerda, braço esticado
+5. Levando um soco: corpo jogado para trás, óculos tortos, estrelinhas de impacto
+6. Atingido pelo laser: braços na frente do rosto se protegendo, fumacinha saindo
+7. Bate as duas mãos uma na outra soltando uma onda de choque verde para a esquerda
+8. Caído sentado no chão, tonto, óculos tortos, estrelinhas girando na cabeça
+9. Levantando com raiva, rugindo, aura verde
+10. Final engraçado: braços cruzados, emburrado, olhando de lado

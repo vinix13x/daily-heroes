@@ -42,7 +42,7 @@ for x0, y0, x1, y1 in boxes:
   keep = np.zeros((H, W), bool)
   for i, n in enumerate(sz):
     m = lab == i
-    if n < big * 0.02: continue
+    if n < big * float(__import__('os').environ.get('MINFRAC', '0.02')): continue
     if i != main and (m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any()): continue
     keep |= m
   s[~keep, 3] = 0

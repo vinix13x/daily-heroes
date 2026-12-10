@@ -123,9 +123,13 @@ export interface SheetState {
 export const sheets = createStore<Record<string, SheetState>>({});
 
 /** Loads every sheet referenced by the config (missing ones only). */
+// folhas da briga (Edson x Gabriel): carregadas antes, para ninguém sumir quando a briga começa
+const FOLHAS_EXTRA: Record<string, string> = { 'heroi-laser': 'heroi-22', 'heroi-verde': 'heroi-23' };
+
 export function ensureSheets() {
   const cfg = config.get();
-  for (const h of cfg.heroes) {
+  const todos = [...cfg.heroes, ...cfg.heroes.filter((h) => FOLHAS_EXTRA[h.id]).map((h) => ({ ...h, sheet: { kind: 'builtin' as const, id: FOLHAS_EXTRA[h.id] } }))];
+  for (const h of todos) {
     const key = sheetKey(h.sheet, h.analyzer);
     if (!key || !h.sheet) continue;
     if (sheets.get()[key]) continue;

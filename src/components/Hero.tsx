@@ -40,6 +40,20 @@ export function Hero({ hero }: { hero: HeroConfig }) {
     const rest = frames.map((f, i) => (f.sheetRow > 0 ? i : -1)).filter((i) => i >= 0);
     return onFrame((now) => {
       const h0 = heroRef.current;
+      if (h0.quadro !== undefined) {
+        // briga: quadro escolhido de fora, sem respirar nem pular
+        const fi = Math.min(frames.length - 1, Math.max(0, h0.quadro));
+        if (fi !== lastFrame && spriteRef.current) {
+          const f = frames[fi];
+          spriteRef.current.style.backgroundPosition = `-${f.col * cellW}px -${f.row * cellH}px`;
+          lastFrame = fi;
+        }
+        if (lastTransform !== 'none' && bodyRef.current) {
+          bodyRef.current.style.transform = 'none';
+          lastTransform = 'none';
+        }
+        return;
+      }
       const h = h0.idle.length || h0.action.length ? h0 : { ...h0, idle: row0, action: rest, speed: h0.speed * (row0.length <= 2 ? 0.45 : 1) };
       const l = live.get();
       const cfg = config.get();
