@@ -178,15 +178,18 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
   if (action.length) {
     const period = every * (0.85 + rand(seed, 6) * 0.3);
     const k = Math.floor(t / period);
-    const actionLen = action.length / fps;
+    // com extraActions, cada janela usa uma sequência, em rodízio
+    const seqs = [action, ...(h.extraActions ?? []).map((s) => valid(s, n)).filter((s) => s.length)];
+    const seq = seqs[k % seqs.length];
+    const actionLen = seq.length / fps;
     const holdLast = 1.1;
     const dur = actionLen + holdLast;
     const startOff = rand(seed, 2000 + k) * Math.max(0, period - dur - 0.5);
     const into = t - k * period - startOff;
     const enabled = inp.working || rand(seed, 3000 + k) < 0.35;
     if (enabled && into >= 0 && into < dur) {
-      const i = Math.min(action.length - 1, Math.floor(into * fps));
-      return { frame: action[i], powering: true, hop: 0, breath };
+      const i = Math.min(seq.length - 1, Math.floor(into * fps));
+      return { frame: seq[i], powering: true, hop: 0, breath };
     }
   }
   const i = Math.floor(t * fps) % idleSeq.length;

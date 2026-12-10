@@ -52,7 +52,7 @@ export const PLATFORMS: Platform[] = [
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 39;
+export const CONFIG_REV = 40;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -192,7 +192,14 @@ const MATHEUS: Omit<HeroPreset, 'sheet'> = {
  */
 const PRESETS: HeroPreset[] = [
   // herói 01 (09/12): visor + raio óptico. 0–2 parado; 10–22 mão no visor, carga e disparo (folha montada por scripts/montar-heroi-20.py)
-  { sheet: 'heroi-20', platform: 'p1', mode: 'loop', idle: [0, 1, 2], action: range(10, 22), speed: 0.8, actionEvery: 14 },
+  // 24–31 (10/12): rajada para cima — 24 normal, 25 visor acende, 26 faísca, 27–31 raios subindo e girando. Folha: rodar
+  // montar-heroi-20.py e depois `python scripts/separar-colunas.py scripts/heroi-20-laser-original.png scripts/heroi-20-laser-separada.png 8`
+  // e `npx tsx scripts/montar-folha-extra.ts src/assets/sprites/heroi-20.png src/assets/sprites/heroi-20.png scripts/heroi-20-laser-separada.png`.
+  // A cada ~14 s reveza: disparo para a frente / rajada para cima.
+  {
+    sheet: 'heroi-20', platform: 'p1', mode: 'loop', idle: [0, 1, 2], action: range(10, 22), speed: 0.8, actionEvery: 14,
+    extraActions: [[24, 25, 25, 26, 27, 28, 29, 30, 31, 30, 31, 30, 31, 29, 27, 26, 25, 24]],
+  },
   // Jefferson (cápsula 2): traje vermelho com bastões, desenhado olhando para a direita
   { sheet: 'heroi-26', ...JEFFERSON },
   // Ramon (cápsula 3): simbionte preto, desenhado olhando para a direita (mirror igual ao lado da plataforma = sem virar)
