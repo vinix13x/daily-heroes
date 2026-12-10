@@ -73,6 +73,9 @@ export interface HeroConfig {
   /** com idleHold: deslocamento horizontal do quadro (fração da altura do herói; positivo = para onde o desenho olha),
    * para quadros cujo pé de apoio não fica no meio do corpo (voo deitado) */
   shift?: Record<number, number>;
+  /** com idleHold: some pelo portal no fim de cada rodada de ações (a última de `extraActions`) e reaparece na
+   * cápsula `pod`, saindo de um portal (`exit`); lá faz tudo de novo e volta, em loop. pod 0 = sai no mesmo lugar. */
+  teleport?: { pod: number; exit: number[] };
   /**
    * com idleHold: forma alternativa, contada desde que o programa abriu. Fica `human` segundos na forma normal
    * (parado respirando + `action`/`extraActions`), toca `into` (transformação), fica `seconds` segundos na forma

@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34', 'heroi-35'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 42;
+export const CONFIG_REV = 47;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -73,6 +73,7 @@ interface HeroPreset {
   form?: HeroConfig['form'];
   breathe?: number;
   analyzer?: HeroConfig['analyzer'];
+  teleport?: HeroConfig['teleport'];
 }
 
 /**
@@ -204,7 +205,35 @@ const PRESETS: HeroPreset[] = [
   { sheet: 'heroi-26', ...JEFFERSON },
   // Ramon (cápsula 3): simbionte preto, desenhado olhando para a direita (mirror igual ao lado da plataforma = sem virar)
   { sheet: 'heroi-25', ...RAMON },
-  { sheet: 'heroi-03', platform: 'p4', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
+  // Alberis (cápsula 4): feiticeiro de manto azul e capa vermelha (heroi-35). Quadros: 0 parado, 1 guarda, 2 punhos erguidos,
+  // 3 agachado, 4 estica a mão, 5–6 mão aberta lançando o feitiço, 7 de pé; 8–15 escudos mágicos (8 parado, 9–10 mãos à frente,
+  // 11 faísca, 12 primeiro círculo, 13–15 escudos dourados crescendo); 16–23 abre o portal (16 guarda, 17–18 faíscas na mão,
+  // 19–23 portal crescendo); 24–31 entra no portal (24–25 ao lado do portal, 26 corre, 27 pula, 28 metade dentro,
+  // 29–30 só o portal girando, 31 portal fechando num ponto de luz); 32–39 sai do portal (32 ponto de luz, 33–35 portal abrindo,
+  // 36 cabeça saindo, 37 pula para fora, 38 cai agachado, 39 de pé com o portal sumindo).
+  // Parado 3 s respirando e depois reveza: feitiço / escudos / portal (abre e entra). Ao entrar, some e sai pelo portal
+  // na cápsula 16; lá faz tudo de novo e volta pela 4 (teleport), em loop.
+  // `shift` (fração da altura, medido no desenho): 16–23 deixam os pés parados; 24–31 deixam o portal parado no lugar do 23;
+  // 32–39 deixam o portal parado atrás dele e terminam com os pés no lugar da cápsula.
+  // Folha montada com: npx tsx scripts/montar-folha-extra.ts src/assets/sprites/heroi-35.png
+  //   scripts/heroi-35-poses-original.png scripts/heroi-35-escudos-original.png
+  //   scripts/heroi-35-portal-abre-original.png scripts/heroi-35-portal-entra-original.png scripts/heroi-35-portal-sai-original.png@1.35
+  {
+    sheet: 'heroi-35', platform: 'p4', mode: 'loop', idle: [0], pingpong: false,
+    action: [1, 2, 2, 3, 4, 5, 6, 6, 6, 5, 4, 7, 7], speed: 0.7, idleHold: 3, breathe: 2.5,
+    extraActions: [
+      [9, 10, 11, 12, 13, 14, 15, 14, 15, 14, 15, 13, 10, 8],
+      [16, 17, 18, 19, 20, 21, 22, 23, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+    ],
+    // some no portal e sai pelo portal na cápsula 16 (vazia); lá faz tudo de novo e volta para a 4, em loop
+    teleport: { pod: 16, exit: [32, 33, 34, 35, 35, 36, 37, 38, 39, 39] },
+    shift: {
+      16: 0.01, 17: 0.01, 18: 0.01, 19: 0.06, 20: 0.07, 21: 0.07, 22: 0.07, 23: 0.14,
+      24: 0.12, 25: 0.09, 26: 0.09, 27: 0.37, 28: 0.41, 29: 0.45, 30: 0.46, 31: 0.46,
+      32: -0.32, 33: -0.32, 34: -0.31, 35: -0.32, 36: -0.33, 37: -0.24, 38: -0.13, 39: -0.02,
+    },
+    analyzer: { joinRadius: 0, ignorePortrait: true },
+  },
   { sheet: 'heroi-05', platform: 'p5', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
   // Matheus (cápsula 6): roupa tática preta, braço metálico e rifle
   { sheet: 'heroi-29', ...MATHEUS },
@@ -249,6 +278,7 @@ function hero(i: number, preset: HeroPreset | null, platformId: string): HeroCon
     ...(preset?.lift ? { lift: preset.lift } : {}),
     ...(preset?.shift ? { shift: preset.shift } : {}),
     ...(preset?.form ? { form: preset.form } : {}),
+    ...(preset?.teleport ? { teleport: preset.teleport } : {}),
     ...(preset?.breathe ?{ breathe: preset.breathe } : {}),
   };
 }
@@ -408,6 +438,12 @@ export const POD_OF: Record<string, number> = {
   'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18, 'heroi-arqueiro': 19, 'heroi-noturno': 20,
 };
 export const POD_HEIGHT = 0.1;
+
+/** pés e altura do herói na cápsula n (1–20) */
+export function podPlace(n: number): { x: number; y: number; height: number } {
+  const [bx, by] = POD_XY[Math.min(POD_XY.length, Math.max(1, n)) - 1];
+  return { x: +(bx / 1672).toFixed(4), y: +(by / 941).toFixed(4), height: n > 12 ? 0.11 : POD_HEIGHT };
+}
 
 /** Quem está em cada cápsula (01–18), lista passada em 09/12. */
 export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', '', 'EDUARDO', 'FABIO', 'RARYSSON', 'VINICIUS'];

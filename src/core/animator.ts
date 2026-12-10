@@ -24,6 +24,10 @@ export interface AnimState {
   breath: number;
   /** horizontal offset, as a fraction of the character height, towards where the drawing faces (0 = on the feet) */
   dx?: number;
+  /** teleporte: está na outra cápsula (HeroConfig.teleport) */
+  away?: boolean;
+  /** teleporte: sumido entre fechar um portal e abrir o outro */
+  hidden?: boolean;
 }
 
 const BASE_FPS = 7;
@@ -170,10 +174,35 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
       return at(valid(form.back, n), u - tl.monsterEnd);
     }
 
-    const c = cycleOf(seqs, fps, t);
-    if (c.into < hold) return { frame: idle[0], powering: false, hop: 0, breath };
+    // teleporte (Alberis): cada estadia = sumido + sai do portal + todas as ações (a última entra no portal); depois troca
+    // de cápsula. Quando o portal fecha (fim da última ação) ele some de vez e o outro portal abre GONE s depois.
+    let u = t;
+    let away: boolean | undefined;
+    const exit = h.teleport ? valid(h.teleport.exit, n) : [];
+    if (exit.length) {
+      const GONE = 2;
+      const exitDur = exit.length / fps + 0.4;
+      const gap = GONE - 1.1; // o resto do sumiço é o fim (segurar o último quadro) da ação do portal, que fica escondido
+      const stint = gap + exitDur + seqs.reduce((a, s) => a + hold + s.length / fps + 1.1, 0);
+      const k = Math.floor(t / stint);
+      u = t - k * stint;
+      away = k % 2 === 1;
+      if (u < gap) return { frame: idle[0], powering: false, hop: 0, breath, away, hidden: true };
+      u -= gap;
+      if (u < exitDur) {
+        const f = exit[Math.min(exit.length - 1, Math.floor(u * fps))];
+        return { frame: f, powering: true, hop: h.lift?.[f] ?? 0, dx: h.shift?.[f] ?? 0, breath, away };
+      }
+      u -= exitDur;
+      const c = cycleOf(seqs, fps, u);
+      if (c.seq === seqs[seqs.length - 1] && c.into >= hold + c.seq.length / fps) {
+        return { frame: idle[0], powering: false, hop: 0, breath, away, hidden: true };
+      }
+    }
+    const c = cycleOf(seqs, fps, u);
+    if (c.into < hold) return { frame: idle[0], powering: false, hop: 0, breath, away };
     const i = Math.min(c.seq.length - 1, Math.floor((c.into - hold) * fps));
-    return { frame: c.seq[i], powering: true, hop: h.lift?.[c.seq[i]] ?? 0, dx: h.shift?.[c.seq[i]] ?? 0, breath };
+    return { frame: c.seq[i], powering: true, hop: h.lift?.[c.seq[i]] ?? 0, dx: h.shift?.[c.seq[i]] ?? 0, breath, away };
   }
   if (action.length) {
     const period = every * (0.85 + rand(seed, 6) * 0.3);

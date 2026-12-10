@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
-import { SCENE_H, SCENE_W } from '../config/defaults';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
+import { SCENE_H, SCENE_W, podPlace } from '../config/defaults';
 import type { HeroConfig } from '../config/types';
 import { animate, heroSeed } from '../core/animator';
 import { avoidSeams } from '../core/videowall';
@@ -10,7 +10,15 @@ import { textWidth, useWall } from './wall';
 
 const POWER_PARTICLES = 14;
 
-export function Hero({ hero }: { hero: HeroConfig }) {
+export function Hero({ hero: base }: { hero: HeroConfig }) {
+  // teleporte (HeroConfig.teleport): enquanto o animador diz que ele está na outra cápsula, desenha lá, virado para o centro
+  const [away, setAway] = useState(false);
+  const awayRef = useRef(false);
+  const place = away && base.teleport && base.teleport.pod > 0 ? podPlace(base.teleport.pod) : null;
+  const hero = useMemo(
+    () => (place ? { ...base, x: place.x, y: place.y, height: place.height, mirror: place.x > 0.5 !== (base.mirror !== base.x > 0.5) } : base),
+    [base, place?.x, place?.y, place?.height], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const sheetMap = useStore(sheets);
   const key = sheetKey(hero.sheet, hero.analyzer);
   const state = key ? sheetMap[key] : undefined;
@@ -26,7 +34,7 @@ export function Hero({ hero }: { hero: HeroConfig }) {
   const heroRef = useRef(hero);
   heroRef.current = hero;
 
-  const seed = useMemo(() => heroSeed(hero), [hero]);
+  const seed = useMemo(() => heroSeed(base), [base]);
 
   // ----- per-frame animation (direct DOM writes, no React re-render)
   useEffect(() => {
@@ -34,6 +42,7 @@ export function Hero({ hero }: { hero: HeroConfig }) {
     const { cellW, cellH, cols, frames } = sheet.atlas;
     let lastFrame = -1;
     let lastPower = false;
+    let lastHidden = false;
     let lastTransform = '';
     // a sheet without chosen frames: first row = idle, other rows = power moves
     const row0 = frames.map((f, i) => (f.sheetRow === 0 ? i : -1)).filter((i) => i >= 0);
@@ -60,6 +69,10 @@ export function Hero({ hero }: { hero: HeroConfig }) {
       const working = l.status.period === 'morning' || l.status.period === 'afternoon';
       const celebrate = l.event ? (now - l.event.startMs) / 1000 : null;
       const st = animate(h, seed, { t: now / 1000, globalSpeed: cfg.animationSpeed, working, celebrate, frameCount: frames.length, sinceStart: performance.now() / 1000 });
+      if (!!st.away !== awayRef.current) {
+        awayRef.current = !!st.away;
+        setAway(awayRef.current);
+      }
       if (st.frame !== lastFrame && spriteRef.current) {
         const f = frames[st.frame] ?? frames[0];
         spriteRef.current.style.backgroundPosition = `-${f.col * cellW}px -${f.row * cellH}px`;
@@ -71,6 +84,11 @@ export function Hero({ hero }: { hero: HeroConfig }) {
       if (tr !== lastTransform && bodyRef.current) {
         bodyRef.current.style.transform = tr;
         lastTransform = tr;
+      }
+      if (!!st.hidden !== lastHidden && rootRef.current) {
+        // teleporte: some de vez (corpo, brilho e nome) entre fechar um portal e abrir o outro
+        rootRef.current.style.visibility = st.hidden ? 'hidden' : '';
+        lastHidden = !!st.hidden;
       }
       if (st.powering !== lastPower && rootRef.current) {
         rootRef.current.classList.toggle('is-powering', st.powering);
@@ -88,7 +106,7 @@ export function Hero({ hero }: { hero: HeroConfig }) {
     e.stopPropagation();
     ui.set((u) => ({ ...u, selectedHero: hero.id }));
     (e.target as Element).setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, y: e.clientY, hx: hero.x, hy: hero.y };
+    drag.current = { x: e.clientX, y: e.clientY, hx: base.x, hy: base.y };
   };
   const onMove = (e: RPointerEvent) => {
     const d = drag.current;
@@ -102,7 +120,7 @@ export function Hero({ hero }: { hero: HeroConfig }) {
   };
   const onWheel = (e: RWheelEvent) => {
     if (!editing) return;
-    const next = Math.min(0.6, Math.max(0.04, hero.height * (e.deltaY < 0 ? 1.04 : 1 / 1.04)));
+    const next = Math.min(0.6, Math.max(0.04, base.height * (e.deltaY < 0 ? 1.04 : 1 / 1.04)));
     updateHero(hero.id, { height: +next.toFixed(4) });
   };
 

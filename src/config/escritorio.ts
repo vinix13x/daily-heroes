@@ -28,7 +28,9 @@ function por(h: HeroConfig, [ix, iy, alt]: [number, number, number]): HeroConfig
   const x = ix / ESC_W;
   // olhando para o centro da sala
   const flipped = h.mirror !== h.x > 0.5;
-  return { ...h, x, y: (ESC_Y0 + iy * ESC_S) / SCENE_H, height: alt, mirror: x > 0.5 !== flipped };
+  // no escritório o teleporte sai do portal na própria mesa
+  const teleport = h.teleport && { ...h.teleport, pod: 0 };
+  return { ...h, x, y: (ESC_Y0 + iy * ESC_S) / SCENE_H, height: alt, mirror: x > 0.5 !== flipped, teleport };
 }
 
 /** Coloca cada herói visível numa mesa do escritório (na ordem das cápsulas). */
