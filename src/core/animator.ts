@@ -106,7 +106,7 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
     if (into < h.idleHold) return { frame: idle[0], powering: false, hop: 0, breath };
     const seq = seqs[k];
     const i = Math.min(seq.length - 1, Math.floor((into - h.idleHold) * fps));
-    return { frame: seq[i], powering: true, hop: 0, breath };
+    return { frame: seq[i], powering: true, hop: h.lift?.[seq[i]] ?? 0, breath };
   }
   if (action.length) {
     const period = every * (0.85 + rand(seed, 6) * 0.3);

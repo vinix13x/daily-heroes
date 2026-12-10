@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 25;
+export const CONFIG_REV = 27;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -68,6 +68,7 @@ interface HeroPreset {
   actionEvery?: number;
   idleHold?: number;
   extraActions?: number[][];
+  lift?: Record<number, number>;
   breathe?: number;
   analyzer?: HeroConfig['analyzer'];
 }
@@ -92,6 +93,29 @@ const RAMON: Omit<HeroPreset, 'sheet'> = {
 };
 
 /**
+ * Jefferson (heroi-26, 17 quadros, sem retrato: o 1º quadro é o mais alto e enganaria a detecção).
+ * Linha 1: 0 parado, 1 guarda, 2 saca um bastão, 3 os dois bastões. Linha 2: 4–5 golpes com rastro, 6 estocada, 7 pouso com poeira, 8 agachado.
+ * Linha 3 (scripts/montar-heroi-26.py): 9 parado, 10 agacha, 11 decola, 12–14 mortal para trás, 15 descendo, 16 pouso.
+ * Os quadros do mortal estão apoiados no chão na folha; a altura de cada um no ar vem de `lift` (medida na arte, ÷ altura de referência 344).
+ * Fica 4 s parado no quadro 0 respirando; depois reveza: golpes com os bastões / mortal para trás.
+ */
+const JEFFERSON: Omit<HeroPreset, 'sheet'> = {
+  platform: 'p2',
+  mirror: false,
+  mode: 'loop',
+  idle: [0],
+  pingpong: false,
+  action: [1, 2, 3, 3, 4, 5, 4, 5, 6, 6, 7, 8, 8, 3, 2, 1],
+  extraActions: [[10, 10, 11, 12, 13, 14, 15, 16, 16, 16, 10, 9]],
+  // 60% da altura medida na arte (0.34/0.58/0.47/0.25): na altura cheia a cabeça sai do vidro da cápsula e cobre o nome
+  lift: { 12: 0.2, 13: 0.35, 14: 0.28, 15: 0.15 },
+  speed: 0.7,
+  idleHold: 4,
+  breathe: 2.5,
+  analyzer: { joinRadius: 0, ignorePortrait: true },
+};
+
+/**
  * Animation presets per sheet (frame indices follow the automatic analysis: row by row, left to right).
  * Sheets made of distinct poses use the "poses" mode (each pose is held for a few seconds);
  * sheets made of animation sequences use the "loop" mode.
@@ -99,7 +123,8 @@ const RAMON: Omit<HeroPreset, 'sheet'> = {
 const PRESETS: HeroPreset[] = [
   // herói 01 (09/12): visor + raio óptico. 0–2 parado; 10–22 mão no visor, carga e disparo (folha montada por scripts/montar-heroi-20.py)
   { sheet: 'heroi-20', platform: 'p1', mode: 'loop', idle: [0, 1, 2], action: range(10, 22), speed: 0.8, actionEvery: 14 },
-  { sheet: 'heroi-02', platform: 'p2', mode: 'poses', idle: [0, 1, 2, 3, 4, 8, 9], action: [5, 6, 7] },
+  // Jefferson (cápsula 2): traje vermelho com bastões, desenhado olhando para a direita
+  { sheet: 'heroi-26', ...JEFFERSON },
   // Ramon (cápsula 3): simbionte preto, desenhado olhando para a direita (mirror igual ao lado da plataforma = sem virar)
   { sheet: 'heroi-25', ...RAMON },
   { sheet: 'heroi-03', platform: 'p4', mode: 'loop', idle: range(0, 4), action: range(5, 9) },
@@ -142,6 +167,7 @@ function hero(i: number, preset: HeroPreset | null, platformId: string): HeroCon
     analyzer: preset?.analyzer ?? { joinRadius: 0, ignorePortrait: false },
     ...(preset?.idleHold ? { idleHold: preset.idleHold } : {}),
     ...(preset?.extraActions ? { extraActions: preset.extraActions } : {}),
+    ...(preset?.lift ? { lift: preset.lift } : {}),
     ...(preset?.breathe ?{ breathe: preset.breathe } : {}),
   };
 }

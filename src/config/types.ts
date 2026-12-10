@@ -68,6 +68,8 @@ export interface HeroConfig {
   idleHold?: number;
   /** com idleHold: outras sequências de ação, revezando com `action` a cada ciclo */
   extraActions?: number[][];
+  /** com idleHold: altura do quadro acima do chão (fração da altura do herói), para saltos desenhados sem chão */
+  lift?: Record<number, number>;
   /** multiplica a amplitude da respiração (1 = padrão) */
   breathe?: number;
   /** quadro fixo (briga): o animador não escolhe o quadro */

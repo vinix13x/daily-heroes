@@ -129,13 +129,17 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
     if (!out.heroes.some((h) => h.id === 'heroi-noturno')) out.heroes = [...out.heroes, noturnoHero()];
     out.heroes = applyPodLayout(out.heroes);
   }
-  if (rev < 25) {
-    // Ramon (cápsula 3) trocado pelo simbionte preto (heroi-25, olha para a direita): 5 s parado respirando, depois os golpes
-    const d = def.heroes.find((h) => h.id === 'heroi-3')!;
+  // troca o boneco de um herói pelo padrão atual (folha, animação e lado), mantendo posição e nome
+  const trocarBoneco = (id: string) => {
+    const d = def.heroes.find((h) => h.id === id)!;
     out.heroes = out.heroes.map((h) =>
-      h.id === 'heroi-3' ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, breathe: d.breathe } : h,
+      h.id === id ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, lift: d.lift, breathe: d.breathe } : h,
     );
-  }
+  };
+  // Ramon (cápsula 3) trocado pelo simbionte preto (heroi-25, olha para a direita): 5 s parado respirando, depois os golpes
+  if (rev < 25) trocarBoneco('heroi-3');
+  // Jefferson (cápsula 2) trocado pelo traje vermelho com bastões (heroi-26, olha para a direita): 4 s parado respirando, depois os golpes
+  if (rev < 27) trocarBoneco('heroi-2'); // e o mortal para trás (rev 27)
   return out;
 }
 
