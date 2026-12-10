@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 21;
+export const CONFIG_REV = 22;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -204,6 +204,13 @@ export function arqueiroHero(): HeroConfig {
   return { ...h, id: 'heroi-arqueiro', name: 'RARYSSON', mirror: false };
 }
 
+/** Vinicius (cápsula 20): uniforme preto e vermelho com cauda. 0–1 parado, 2 guarda, 3–4 andar/correr, 5 fumaça, 6 soco, 7 salto, 8 pouso, 9 vitória;
+ * 10–17 some num redemoinho de fumaça roxa (folha montada por scripts/montar-heroi-24.py). Na ação some e volta. */
+export function noturnoHero(): HeroConfig {
+  const h = hero(0, { sheet: 'heroi-24', platform: 'p20', mode: 'loop', idle: [0, 1, 0, 2], action: [10, 11, 12, 13, 14, 15, 16, 17, 17, 17, 16, 15, 14, 13, 12, 11, 10, 9, 9], speed: 0.7, actionEvery: 13 }, 'p20');
+  return { ...h, id: 'heroi-noturno', name: 'VINICIUS', mirror: false };
+}
+
 /** Herói 18: traje vermelho e preto, canto esquerdo do mezanino. 0–2 parado; 3–4 guarda, 5 capacete na mão, 6 corrida, 7 montado na formiga, 8 encolhendo. */
 export function formigaHero(): HeroConfig {
   const h = hero(0, { sheet: 'heroi-19', platform: 'p20', mode: 'poses', idle: [0, 1, 2], action: [3, 4, 5, 6, 7, 8] }, 'p20');
@@ -222,12 +229,12 @@ const POD_XY: [number, number][] = [
 ];
 export const POD_OF: Record<string, number> = {
   'heroi-1': 1, 'heroi-2': 2, 'heroi-3': 3, 'heroi-4': 4, 'heroi-5': 5, 'heroi-6': 6, 'heroi-7': 7, 'heroi-8': 8, 'heroi-9': 9, 'heroi-10': 10,
-  'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18, 'heroi-arqueiro': 19,
+  'heroi-laser': 11, 'heroi-verde': 12, 'heroi-mercenario': 13, 'heroi-pantera': 14, 'heroi-estrela': 15, 'heroi-bastoes': 16, 'heroi-manopla': 17, 'heroi-formiga': 18, 'heroi-arqueiro': 19, 'heroi-noturno': 20,
 };
 export const POD_HEIGHT = 0.1;
 
 /** Quem está em cada cápsula (01–18), lista passada em 09/12. */
-export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', '', 'EDUARDO', 'FABIO', 'RARYSSON'];
+export const POD_NAMES = ['CARLOS', 'JEFFERSON', 'RAMON', 'ALBERIS', 'FABRICIO', 'MATHEUS', 'ARIEL', 'DENIS', 'DIEGO', 'HUDSON', 'EDSON', 'GABRIEL', 'MONNUERY', 'PAULO', 'CLAUDIA', '', 'EDUARDO', 'FABIO', 'RARYSSON', 'VINICIUS'];
 
 /** Quem saiu da empresa: o herói some e a cápsula fica vazia (Gloria, cápsula 16, saiu em 10/12). */
 const SAIRAM = new Set(['heroi-bastoes']);
@@ -259,7 +266,7 @@ export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
 export function defaultConfig(): AppConfig {
   const heroes: HeroConfig[] = PRESETS.map((p, i) => hero(i, p, p.platform));
   EMPTY_PLATFORMS.forEach((pid, k) => heroes.push(hero(PRESETS.length + k, null, pid)));
-  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero(), bastoesHero(), manoplaHero(), formigaHero(), arqueiroHero());
+  heroes.push(leaderHero(), laserHero(), hulkHero(), mercenarioHero(), panteraHero(), estrelaHero(), bastoesHero(), manoplaHero(), formigaHero(), arqueiroHero(), noturnoHero());
   const laidOut = applyPodLayout(heroes);
   return {
     version: 1,

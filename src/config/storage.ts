@@ -1,4 +1,5 @@
-import { CONFIG_REV, applyPodLayout, applyPodNames, arqueiroHero, defaultConfig } from './defaults';
+import { CONFIG_REV, applyPodLayout, applyPodNames, arqueiroHero,
+  noturnoHero, defaultConfig } from './defaults';
 import type { AppConfig } from './types';
 
 const KEY = 'daily-heroes:config:v1';
@@ -122,6 +123,11 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 21) {
     // Gloria (cápsula 16) saiu da empresa
     out.heroes = applyPodNames(out.heroes);
+  }
+  if (rev < 22) {
+    // Vinicius na cápsula 20
+    if (!out.heroes.some((h) => h.id === 'heroi-noturno')) out.heroes = [...out.heroes, noturnoHero()];
+    out.heroes = applyPodLayout(out.heroes);
   }
   return out;
 }

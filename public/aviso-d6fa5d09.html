@@ -93,7 +93,7 @@
   const $ = (id) => document.getElementById(id);
   const texto = $('texto'), msg = $('msg');
   const EXEMPLO = 'Olha o celular';
-  const EQUIPE = ['Carlos', 'Jefferson', 'Ramon', 'Alberis', 'Fabricio', 'Matheus', 'Ariel', 'Denis', 'Diego', 'Hudson', 'Edson', 'Gabriel', 'Monnuery', 'Paulo', 'Claudia', 'Eduardo', 'Fabio'];
+  const EQUIPE = ['Carlos', 'Jefferson', 'Ramon', 'Alberis', 'Fabricio', 'Matheus', 'Ariel', 'Denis', 'Diego', 'Hudson', 'Edson', 'Gabriel', 'Monnuery', 'Paulo', 'Claudia', 'Eduardo', 'Fabio', 'Rarysson', 'Vinicius'];
   EQUIPE.slice().sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach((n) => { const o = document.createElement('option'); o.value = n; o.textContent = n; $('para').append(o); });
   $('para').addEventListener('change', previa);
 

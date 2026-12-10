@@ -29,19 +29,14 @@ const TOTAL = PASSOS.reduce((a, p) => a + p[2], 0);
 
 // ?briga=1 na URL: briga a cada 40 s (para testar)
 const teste = typeof location !== 'undefined' && new URLSearchParams(location.search).get('briga') === '1';
-/** uma briga em hora sorteada dentro de cada janela de 20 minutos (igual em todas as TVs) */
-const JANELA = teste ? 40 : 20 * 60;
-
-function sorteio(n: number) {
-  const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
-  return x - Math.floor(x);
-}
+/** uma briga a cada 2 minutos, em todas as TVs ao mesmo tempo (pedido de 10/12) */
+const JANELA = teste ? 40 : 2 * 60;
 
 /** passo atual da briga, ou -1 se ninguém está brigando */
 function passoAgora(): number {
   const t = nowMs() / 1000;
   const j = Math.floor(t / JANELA);
-  const inicio = j * JANELA + (teste ? 3 : 60 + sorteio(j) * (JANELA - 120 - TOTAL));
+  const inicio = j * JANELA + 3;
   let d = t - inicio;
   if (d < 0 || d >= TOTAL) return -1;
   for (let i = 0; i < PASSOS.length; i++) {

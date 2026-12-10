@@ -19,6 +19,8 @@ const LUGARES: [number, number, number][] = [
   [290, 415, MEIO], [420, 415, MEIO], [545, 415, MEIO], [1060, 428, MEIO], [1175, 428, MEIO], [1290, 428, MEIO],
   // fileira da frente
   [430, 485, FRENTE], [570, 485, FRENTE], [710, 485, FRENTE], [980, 485, FRENTE], [1120, 485, FRENTE], [1260, 485, FRENTE],
+  // cápsula 20 (Vinicius), atrás das mesas da direita
+  [1240, 345, FUNDO],
 ];
 const LIDER: [number, number, number] = [845, 490, 0.12];
 
