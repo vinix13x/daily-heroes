@@ -320,7 +320,8 @@ export function analyzeSheet(source: RGBAImage, opts: AnalyzeOptions = {}): Shee
   const refArea = median(all.filter((b) => b.area >= maxArea * 0.08).map((b) => b.area));
   const bigArea = refArea * 0.35;
   const bigH = median(all.filter((b) => b.area >= bigArea).map((b) => b.h));
-  const big = all.filter((b) => b.area >= bigArea && b.h >= bigH * 0.55);
+  // a frame lying down (knocked out on the floor) is low but long: as wide as a standing frame is tall
+  const big = all.filter((b) => b.area >= bigArea && (b.h >= bigH * 0.55 || (b.w >= bigH * 1.1 && b.h >= bigH * 0.35)));
   const small = all.filter((b) => !big.includes(b)).sort((a, b) => b.area - a.area);
   for (const s of small) {
     let best: Blob | null = null;

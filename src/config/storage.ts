@@ -133,7 +133,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   const trocarBoneco = (id: string) => {
     const d = def.heroes.find((h) => h.id === id)!;
     out.heroes = out.heroes.map((h) =>
-      h.id === id ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, lift: d.lift, shift: d.shift, breathe: d.breathe } : h,
+      h.id === id ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, lift: d.lift, shift: d.shift, form: d.form, breathe: d.breathe } : h,
     );
   };
   // Ramon (cápsula 3) trocado pelo simbionte preto (heroi-25, olha para a direita): 5 s parado respirando, depois os golpes
@@ -146,6 +146,8 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 31) trocarBoneco('heroi-8'); // e o voo (rev 31)
   // Matheus (cápsula 6) trocado pela roupa tática preta com rifle (heroi-29, olha para a esquerda): 3 s parado respirando, depois os movimentos
   if (rev < 33) trocarBoneco('heroi-6'); // e os chutes (rev 33)
+  // Gabriel (cápsula 12) trocado pela jaqueta preta e óculos (heroi-30, olha para a direita): 3 s parado respirando, depois coça a cabeça
+  if (rev < 37) trocarBoneco('heroi-verde'); // transformação (rev 35), forma verde (rev 36), 1 min humano / 5 min verde (rev 37)
   return out;
 }
 

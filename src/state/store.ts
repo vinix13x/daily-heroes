@@ -124,7 +124,7 @@ export const sheets = createStore<Record<string, SheetState>>({});
 
 /** Loads every sheet referenced by the config (missing ones only). */
 // folhas da briga (Edson x Gabriel): carregadas antes, para ninguém sumir quando a briga começa
-const FOLHAS_EXTRA: Record<string, string> = { 'heroi-laser': 'heroi-22', 'heroi-verde': 'heroi-23' };
+const FOLHAS_EXTRA: Record<string, string> = { 'heroi-laser': 'heroi-22', 'heroi-verde': 'heroi-31' };
 
 export function ensureSheets() {
   const cfg = config.get();

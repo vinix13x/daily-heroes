@@ -11,6 +11,8 @@ export interface AnimInput {
   celebrate: number | null;
   /** total frames available in the atlas (indices outside are ignored) */
   frameCount: number;
+  /** seconds since the program started (forma alternativa); defaults to t */
+  sinceStart?: number;
 }
 
 export interface AnimState {
@@ -34,6 +36,29 @@ function valid(list: number[], n: number): number[] {
 function pingpong(seq: number[]): number[] {
   if (seq.length < 3) return seq;
   return [...seq, ...seq.slice(1, -1).reverse()];
+}
+
+/**
+ * Linha do tempo da forma alternativa, em segundos desde que o programa abriu (o ciclo se repete):
+ * humano até monsterStart - intoDur, transformação até monsterStart, forma até monsterEnd, volta até cycle.
+ * Usa a velocidade do próprio herói, sem a variação aleatória, para a briga poder calcular a mesma coisa.
+ */
+export function formTimeline(h: HeroConfig): { fps: number; intoDur: number; monsterStart: number; monsterEnd: number; cycle: number } | null {
+  const form = h.form;
+  if (!form || !h.idleHold || form.seconds <= 0) return null;
+  const fps = BASE_FPS * Math.max(0.05, h.speed);
+  const intoDur = form.into.length / fps + 1.1;
+  const monsterStart = Math.max(0, form.human) + intoDur;
+  const monsterEnd = monsterStart + form.seconds;
+  return { fps, intoDur, monsterStart, monsterEnd, cycle: monsterEnd + form.back.length / fps + 1.1 };
+}
+
+/** está na forma alternativa (já transformado, sem contar a transformação e a volta) neste instante? */
+export function inForm(h: HeroConfig, sinceStart: number): boolean {
+  const tl = formTimeline(h);
+  if (!tl) return false;
+  const u = sinceStart % tl.cycle;
+  return u >= tl.monsterStart && u < tl.monsterEnd;
 }
 
 export function heroSeed(h: HeroConfig): number {
@@ -100,15 +125,55 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
   if (h.idleHold && action.length) {
     // parado (respirando) por idleHold segundos, depois uma ação inteira (revezando entre `action` e `extraActions`),
     // segurando o último quadro um instante
+    const hold = h.idleHold;
     const seqs = [action, ...(h.extraActions ?? []).map((s) => valid(s, n)).filter((s) => s.length)];
-    const durs = seqs.map((s) => h.idleHold! + s.length / fps + 1.1);
-    let into = t % durs.reduce((a, d) => a + d, 0);
-    let k = 0;
-    while (into >= durs[k]) into -= durs[k++];
-    if (into < h.idleHold) return { frame: idle[0], powering: false, hop: 0, breath };
-    const seq = seqs[k];
-    const i = Math.min(seq.length - 1, Math.floor((into - h.idleHold) * fps));
-    return { frame: seq[i], powering: true, hop: h.lift?.[seq[i]] ?? 0, dx: h.shift?.[seq[i]] ?? 0, breath };
+    // ciclos de [parado + sequência], revezando as sequências
+    const cycleOf = (list: number[][], f: number, u: number): { into: number; seq: number[]; dur: number } => {
+      const durs = list.map((s) => hold + s.length / f + 1.1);
+      let into = u % durs.reduce((a, d) => a + d, 0);
+      let k = 0;
+      while (k < durs.length - 1 && into >= durs[k]) into -= durs[k++];
+      return { into, seq: list[k], dur: durs[k] };
+    };
+
+    // forma alternativa (Gabriel): linha do tempo própria, contada desde que o programa abriu
+    const form = h.form;
+    const tl = formTimeline(h);
+    if (form && tl) {
+      const f = tl.fps;
+      const u = (inp.sinceStart ?? inp.t) % tl.cycle;
+      const at = (seq: number[], into: number): AnimState => {
+        const i = Math.min(seq.length - 1, Math.floor(into * f));
+        return { frame: seq[i], powering: true, hop: h.lift?.[seq[i]] ?? 0, dx: h.shift?.[seq[i]] ?? 0, breath };
+      };
+      const still = (frame: number): AnimState => ({ frame, powering: false, hop: 0, breath });
+      if (u < tl.monsterStart - tl.intoDur) {
+        // humano: parado respirando + movimentos normais; no fim, se não dá tempo de um movimento inteiro, fica parado
+        const c = cycleOf(seqs, f, u);
+        const left = tl.monsterStart - tl.intoDur - u;
+        if (c.into < hold || left < c.dur - c.into) return still(idle[0]);
+        return at(c.seq, c.into - hold);
+      }
+      if (u < tl.monsterStart) return at(valid(form.into, n), u - (tl.monsterStart - tl.intoDur));
+      if (u < tl.monsterEnd) {
+        const mIdle = form.idle < n ? form.idle : idle[0];
+        const fAction = valid(form.action, n);
+        if (!fAction.length) return still(mIdle);
+        const m = u - tl.monsterStart;
+        const cyc = hold + fAction.length / f + 1.1;
+        const c = Math.floor(m / cyc);
+        const v = m - c * cyc;
+        // o último ciclo que não cabe inteiro fica parado
+        if (v < hold || (c + 1) * cyc > tl.monsterEnd - tl.monsterStart) return still(mIdle);
+        return at(fAction, v - hold);
+      }
+      return at(valid(form.back, n), u - tl.monsterEnd);
+    }
+
+    const c = cycleOf(seqs, fps, t);
+    if (c.into < hold) return { frame: idle[0], powering: false, hop: 0, breath };
+    const i = Math.min(c.seq.length - 1, Math.floor((c.into - hold) * fps));
+    return { frame: c.seq[i], powering: true, hop: h.lift?.[c.seq[i]] ?? 0, dx: h.shift?.[c.seq[i]] ?? 0, breath };
   }
   if (action.length) {
     const period = every * (0.85 + rand(seed, 6) * 0.3);

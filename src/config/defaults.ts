@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 33;
+export const CONFIG_REV = 37;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -70,6 +70,7 @@ interface HeroPreset {
   extraActions?: number[][];
   lift?: Record<number, number>;
   shift?: Record<number, number>;
+  form?: HeroConfig['form'];
   breathe?: number;
   analyzer?: HeroConfig['analyzer'];
 }
@@ -240,6 +241,7 @@ function hero(i: number, preset: HeroPreset | null, platformId: string): HeroCon
     ...(preset?.extraActions ? { extraActions: preset.extraActions } : {}),
     ...(preset?.lift ? { lift: preset.lift } : {}),
     ...(preset?.shift ? { shift: preset.shift } : {}),
+    ...(preset?.form ? { form: preset.form } : {}),
     ...(preset?.breathe ?{ breathe: preset.breathe } : {}),
   };
 }
@@ -286,9 +288,28 @@ export function laserHero(): HeroConfig {
   return { ...h, id: 'heroi-laser', name: 'HERÓI 11', mirror: false }; // virado para a direita: o laser não cruza a emenda das TVs
 }
 
-/** Herói 12: gigante verde no lado esquerdo do disco central. 0–2 parado; 3–4 se agacha, 5 grito, 7 soco no chão, 8 pedra, 9 aura. */
+/**
+ * Gabriel (cápsula 12, heroi-30, 8 quadros, sem retrato): jaqueta preta e óculos, desenhado olhando para a direita
+ * (plataforma de origem p14 à esquerda, mirror: false = vira na cápsula 12, do lado direito, de frente para o centro).
+ * Linha 1: 0 parado com as mãos no bolso, 1 tira a mão, 2–3 leva a mão à cabeça, 4–5 coça a cabeça, 6 baixa a mão, 7 mãos no bolso.
+ * Linha 2: 8–15 vira o gigante verde (8 normal, 9 punhos fechados, 10–13 rasga a roupa e grita, 14–15 verde).
+ * Linha 3: 16–23 forma verde (16 parado, 17 guarda, 18–19 agacha e soca o chão, 20–21 grita com energia, 22 guarda, 23 parado).
+ * Folha montada por: npx tsx scripts/montar-folha-extra.ts src/assets/sprites/heroi-30.png scripts/heroi-30-poses-original.png
+ *   scripts/heroi-30-transformacao-original.png scripts/heroi-30-verde-original.png
+ * Ciclo, contado desde que o programa abriu (sempre começa humano): 1 min humano (3 s parado respirando + coça a cabeça);
+ * se transforma; 5 min verde (3 s parado respirando + golpes, em ciclos); destransforma e recomeça.
+ * A briga com o Edson só acontece enquanto ele está verde, com a folha heroi-31 (briga.ts).
+ */
 export function hulkHero(): HeroConfig {
-  const h = hero(0, { sheet: 'heroi-13', platform: 'p14', mode: 'loop', idle: [0, 1, 2], action: [3, 4, 5, 7, 8, 9], speed: 0.5, actionEvery: 15 }, 'p14');
+  const h = hero(0, {
+    sheet: 'heroi-30', platform: 'p14', mode: 'loop', idle: [0], pingpong: false,
+    action: [1, 2, 3, 4, 5, 4, 5, 4, 5, 6, 3, 2, 1, 7], speed: 0.7, idleHold: 3, breathe: 2.5,
+    form: {
+      human: 60, into: [8, 9, 10, 11, 12, 13, 13, 14, 15], seconds: 300,
+      idle: 16, action: [17, 18, 19, 19, 18, 20, 21, 20, 21, 22, 23, 17], back: [15, 14, 12, 11, 10, 9, 8],
+    },
+    analyzer: { joinRadius: 0, ignorePortrait: true },
+  }, 'p14');
   return { ...h, id: 'heroi-verde', name: 'HERÓI 12', mirror: false };
 }
 

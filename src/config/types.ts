@@ -73,6 +73,12 @@ export interface HeroConfig {
   /** com idleHold: deslocamento horizontal do quadro (fração da altura do herói; positivo = para onde o desenho olha),
    * para quadros cujo pé de apoio não fica no meio do corpo (voo deitado) */
   shift?: Record<number, number>;
+  /**
+   * com idleHold: forma alternativa, contada desde que o programa abriu. Fica `human` segundos na forma normal
+   * (parado respirando + `action`/`extraActions`), toca `into` (transformação), fica `seconds` segundos na forma
+   * (parado em `idle` respirando por idleHold e fazendo `action`, em ciclos), toca `back` e recomeça.
+   */
+  form?: { human: number; into: number[]; seconds: number; idle: number; action: number[]; back: number[] };
   /** multiplica a amplitude da respiração (1 = padrão) */
   breathe?: number;
   /** quadro fixo (briga): o animador não escolhe o quadro */

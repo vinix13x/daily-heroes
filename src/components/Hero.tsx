@@ -59,7 +59,7 @@ export function Hero({ hero }: { hero: HeroConfig }) {
       const cfg = config.get();
       const working = l.status.period === 'morning' || l.status.period === 'afternoon';
       const celebrate = l.event ? (now - l.event.startMs) / 1000 : null;
-      const st = animate(h, seed, { t: now / 1000, globalSpeed: cfg.animationSpeed, working, celebrate, frameCount: frames.length });
+      const st = animate(h, seed, { t: now / 1000, globalSpeed: cfg.animationSpeed, working, celebrate, frameCount: frames.length, sinceStart: performance.now() / 1000 });
       if (st.frame !== lastFrame && spriteRef.current) {
         const f = frames[st.frame] ?? frames[0];
         spriteRef.current.style.backgroundPosition = `-${f.col * cellW}px -${f.row * cellH}px`;
