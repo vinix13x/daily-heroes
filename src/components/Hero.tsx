@@ -31,6 +31,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const spriteRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef(hero);
   heroRef.current = hero;
 
@@ -44,6 +45,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
     let lastPower = false;
     let lastHidden = false;
     let lastTransform = '';
+    let lastNameLift = '';
     // a sheet without chosen frames: first row = idle, other rows = power moves
     const row0 = frames.map((f, i) => (f.sheetRow === 0 ? i : -1)).filter((i) => i >= 0);
     const rest = frames.map((f, i) => (f.sheetRow > 0 ? i : -1)).filter((i) => i >= 0);
@@ -84,6 +86,18 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
       if (tr !== lastTransform && bodyRef.current) {
         bodyRef.current.style.transform = tr;
         lastTransform = tr;
+      }
+      // forma alternativa (Cláudia, Gabriel): o desenho transformado é mais alto, então o nome sobe junto para não
+      // cobrir o rosto (o quanto o quadro passa da altura normal), e volta quando destransforma
+      if (h.form && nameRef.current && h.namePosition === 'above') {
+        const f = frames[st.frame] ?? frames[0];
+        const ref = Math.max(1, h.refHeight ?? sheet.atlas.refHeight);
+        const lift = Math.max(0, f.h / ref - 1) * h.height * SCENE_H;
+        const tn = lift > 0.5 ? `translateY(${(-lift).toFixed(1)}px)` : '';
+        if (tn !== lastNameLift) {
+          nameRef.current.style.transform = tn;
+          lastNameLift = tn;
+        }
       }
       if (!!st.hidden !== lastHidden && rootRef.current) {
         // teleporte: some de vez (corpo, brilho e nome) entre fechar um portal e abrir o outro
@@ -186,7 +200,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
         </div>
       </div>
       {hero.id === 'lider' && (
-        <div className="leader-bubble-pos" style={{ top: -targetH * 0.95, fontSize: Math.round(targetH * 0.1) }}>
+        <div className="leader-bubble-pos" style={{ top: -targetH * 1.08, fontSize: Math.round(targetH * 0.1) }}>
         <div className="leader-bubble">
           <svg className="zap-icon" viewBox="0 0 32 32" aria-hidden>
             <rect width="32" height="32" rx="7" fill="#25b33a" />
@@ -198,7 +212,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
         </div>
       )}
       <div className="hero-arrive" style={{ width: targetH * 0.55, height: targetH * 1.3 }} />
-      {hero.namePosition !== 'none' && <div className="hero-name" style={{ left: nameX - feetX, top: nameY - feetY, fontSize: nameSize, width: nameW }}>
+      {hero.namePosition !== 'none' && <div ref={nameRef} className="hero-name" style={{ left: nameX - feetX, top: nameY - feetY, fontSize: nameSize, width: nameW }}>
         {hero.name}
       </div>}
     </div>

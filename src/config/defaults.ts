@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34', 'heroi-35', 'heroi-36'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34', 'heroi-35', 'heroi-36', 'heroi-37'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 52;
+export const CONFIG_REV = 56;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -396,10 +396,30 @@ export function panteraHero(): HeroConfig {
   return { ...h, id: 'heroi-pantera', name: 'HERÓI 14', mirror: false };
 }
 
-/** Herói 15: traje azul e vermelho com estrela, canto da frente à direita, virada para o centro. Poses: 0–3 parado; 4 brilho, 5 decolando, 6 rajada, 7 voo, 8 pouso, 9 aura. */
+/** Cláudia (cápsula 15): camisa azul-clara e calça preta (heroi-37, sem retrato, olha para a direita). 0 parada,
+ * 1 ergue a mão, 2 leva a mão ao cabelo, 3–6 joga o cabelo para trás, 7 parada com o cabelo atrás do ombro.
+ * Linha 2: 8–15 vira a gigante verde (8 normal, 9 punhos fechados, 10–13 rasga a roupa, 14 grita, 15 verde parada).
+ * Linha 3: 16–23 corrida da gigante verde (ampliada 1,5x para ela ficar da altura do quadro 15 enquanto corre).
+ * Linha 4: 24–31 socos (24–26 guarda, 27 soco com rastro verde, 28 recolhe, 29–30 guarda, 31 gancho com rastro e grito),
+ *   ampliados 1,64x pelo mesmo critério.
+ * Folha montada com: npx tsx scripts/montar-folha-extra.ts src/assets/sprites/heroi-37.png
+ *   scripts/heroi-37-poses-original.png scripts/heroi-37-transformacao-original.png scripts/heroi-37-corrida-original.png@1.5
+ *   scripts/heroi-37-socos-original.png@1.64
+ * Fica 30 s normal (3 s parada respirando e mexe no cabelo), se transforma, fica 1 min 10 s verde (parada respirando, reveza corrida e socos)
+ * e volta ao normal, em loop. */
 export function estrelaHero(): HeroConfig {
-  const h = hero(0, { sheet: 'heroi-16', platform: 'p17', mode: 'poses', idle: [0, 1, 2, 3], action: [4, 5, 6, 7, 8, 9] }, 'p17');
-  return { ...h, id: 'heroi-estrela', name: 'HERÓI 15' };
+  const h = hero(0, {
+    sheet: 'heroi-37', platform: 'p17', mode: 'loop', idle: [0], pingpong: false,
+    action: [1, 2, 3, 4, 5, 6, 6, 6, 7, 7], speed: 0.7, idleHold: 3, breathe: 2.5,
+    form: {
+      human: 30, into: [8, 9, 10, 11, 12, 13, 13, 14, 14, 15], seconds: 70,
+      idle: 15, action: [16, 17, 18, 19, 20, 21, 22, 23, 18, 19, 20, 21, 22, 23, 17, 16], back: [13, 12, 11, 10, 9, 8],
+      extraActions: [[24, 25, 26, 27, 27, 28, 29, 30, 31, 31, 29, 24]],
+    },
+    analyzer: { joinRadius: 0, ignorePortrait: true },
+  }, 'p17');
+  // o layout das cápsulas espelha em relação à plataforma p17 (à direita): true aqui = olhando para a direita na cápsula 15
+  return { ...h, id: 'heroi-estrela', name: 'CLAUDIA', mirror: true };
 }
 
 /** Herói 16: traje branco com bastões elétricos, nível médio à esquerda. Poses: 0–2 parado; 3–4 corrida, 5 bastões, 6 giro, 7 salto, 8 pouso, 9 bastões no alto. */
@@ -495,7 +515,7 @@ export function applyPodLayout(heroes: HeroConfig[]): HeroConfig[] {
     const [bx, by] = POD_XY[n - 1];
     const x = +(bx / 1672).toFixed(4);
     const flipped = h.mirror !== h.x > 0.5; // sprite desenhado olhando para a esquerda
-    return { ...h, x, y: +(by / 941).toFixed(4), height: (n > 12 ? 0.11 : POD_HEIGHT) * (h.id === 'heroi-estrela' ? 1.08 : 1), mirror: x > 0.5 !== flipped, name: POD_NAMES[n - 1], namePosition: 'above' };
+    return { ...h, x, y: +(by / 941).toFixed(4), height: n > 12 ? 0.11 : POD_HEIGHT, mirror: x > 0.5 !== flipped, name: POD_NAMES[n - 1], namePosition: 'above' };
   });
 }
 

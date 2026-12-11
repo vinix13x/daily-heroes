@@ -161,15 +161,19 @@ export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState 
       if (u < tl.monsterStart) return at(valid(form.into, n), u - (tl.monsterStart - tl.intoDur));
       if (u < tl.monsterEnd) {
         const mIdle = form.idle < n ? form.idle : idle[0];
-        const fAction = valid(form.action, n);
-        if (!fAction.length) return still(mIdle);
+        // reveza as ações da forma (action e, se houver, extraActions), cada uma com o seu tempo parado antes
+        const fActs = [form.action, ...(form.extraActions ?? [])].map((s) => valid(s, n)).filter((s) => s.length);
+        if (!fActs.length) return still(mIdle);
+        const durs = fActs.map((s) => hold + s.length / f + 1.1);
+        const round = durs.reduce((a, d) => a + d, 0);
         const m = u - tl.monsterStart;
-        const cyc = hold + fAction.length / f + 1.1;
-        const c = Math.floor(m / cyc);
-        const v = m - c * cyc;
+        let start = Math.floor(m / round) * round;
+        let k = 0;
+        while (start + durs[k] <= m) start += durs[k++];
+        const v = m - start;
         // o último ciclo que não cabe inteiro fica parado
-        if (v < hold || (c + 1) * cyc > tl.monsterEnd - tl.monsterStart) return still(mIdle);
-        return at(fAction, v - hold);
+        if (v < hold || start + durs[k] > tl.monsterEnd - tl.monsterStart) return still(mIdle);
+        return at(fActs[k], v - hold);
       }
       return at(valid(form.back, n), u - tl.monsterEnd);
     }

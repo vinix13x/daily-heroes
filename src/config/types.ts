@@ -84,7 +84,7 @@ export interface HeroConfig {
    * (parado respirando + `action`/`extraActions`), toca `into` (transformação), fica `seconds` segundos na forma
    * (parado em `idle` respirando por idleHold e fazendo `action`, em ciclos), toca `back` e recomeça.
    */
-  form?: { human: number; into: number[]; seconds: number; idle: number; action: number[]; back: number[] };
+  form?: { human: number; into: number[]; seconds: number; idle: number; action: number[]; back: number[]; extraActions?: number[][] };
   /** multiplica a amplitude da respiração (1 = padrão) */
   breathe?: number;
   /** quadro fixo (briga): o animador não escolhe o quadro */

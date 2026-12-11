@@ -1186,10 +1186,11 @@ p.st-hint {
 @keyframes kick-shake { 0% { transform: translate(-12px, 6px); } 50% { transform: translate(12px, -6px); } 100% { transform: none; } }
 @keyframes kick-disco { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }
 
-/* balão do líder (meme), centrado acima da cabeça */
+/* balão do líder (meme), centrado acima da cabeça (ao lado dele cobria a Cláudia, na cápsula vizinha) */
 .leader-bubble-pos {
   position: absolute;
-  right: calc(var(--hero-h) * 0.32);
+  left: 0;
+  transform: translate(-50%, -100%);
   z-index: 5;
 }
 .leader-bubble {
@@ -1209,16 +1210,16 @@ p.st-hint {
   z-index: 5;
 }
 .leader-bubble::after {
-  /* rabicho apontando para o líder, à direita */
+  /* rabicho apontando para baixo, para a cabeça do líder */
   content: '';
   position: absolute;
-  right: -1.05em;
-  top: calc(50% - 0.5em);
+  left: calc(50% - 0.5em);
+  bottom: -1.05em;
   width: 0;
   height: 0;
-  border-top: 0.5em solid transparent;
-  border-bottom: 0.5em solid transparent;
-  border-left: 1em solid #0a0b1a;
+  border-left: 0.5em solid transparent;
+  border-right: 0.5em solid transparent;
+  border-top: 1em solid #0a0b1a;
 }
 .zap-icon {
   width: 1.5em;
