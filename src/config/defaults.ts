@@ -52,7 +52,7 @@ export const PLATFORMS: Platform[] = [
 export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34', 'heroi-35', 'heroi-36'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 50;
+export const CONFIG_REV = 52;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -69,6 +69,7 @@ interface HeroPreset {
   idleHold?: number;
   extraActions?: number[][];
   lift?: Record<number, number>;
+  refHeight?: number;
   shift?: Record<number, number>;
   form?: HeroConfig['form'];
   breathe?: number;
@@ -237,8 +238,9 @@ const PRESETS: HeroPreset[] = [
   // Fabrício (cápsula 5): roupa preta, capa vermelha e faixa azul na cabeça (heroi-36, olha para a
   // direita). Quadros: 0–1 parado, 2 guarda, 3 anda, 4–6 corre, 7 pula na poeira, 8 subindo, 9–10 voando;
   // 11–18 levita com raios (11 parado, 12 começa a flutuar na poeira, 13–14 sobe com pedras e aura azul, 15–16 esferas de
-  // energia nas mãos, 17–18 raios descendo até o chão).
-  // Parado 3 s respirando, depois reveza: corre, decola, voa e pousa / levita e solta os raios.
+  // energia nas mãos, 17–18 raios descendo até o chão); 19–26 círculos mágicos (19 parado, 20 guarda, 21 mãos à frente,
+  // 22–23 anéis azuis nas mãos, 24 anéis com runas, 25–26 selos mágicos grandes).
+  // Parado 3 s respirando, depois reveza: corre, decola, voa e pousa / levita e solta os raios / conjura os círculos.
   // Os quadros no ar ficam apoiados no chão na folha: `lift` (fração da altura de referência 392, medido no desenho)
   // sobe cada um até a altura desenhada.
   // Folha montada por scripts/montar-heroi-36.ts: tira o retrato e amplia a 2ª linha (5–10), que na arte é ~16% menor,
@@ -246,9 +248,14 @@ const PRESETS: HeroPreset[] = [
   {
     sheet: 'heroi-36', platform: 'p5', mode: 'loop', idle: [0], pingpong: false,
     action: [2, 3, 4, 5, 6, 7, 8, 9, 10, 9, 10, 9, 10, 8, 7, 3, 2, 1],
-    extraActions: [[12, 13, 14, 15, 16, 17, 18, 17, 18, 17, 18, 16, 15, 14, 13, 12, 11]],
+    extraActions: [
+      [12, 13, 14, 15, 16, 17, 18, 17, 18, 17, 18, 16, 15, 14, 13, 12, 11],
+      [20, 21, 22, 23, 24, 25, 26, 25, 26, 25, 26, 24, 23, 22, 21, 20, 19],
+    ],
     speed: 0.7, idleHold: 3, breathe: 2.5,
     lift: { 8: 0.19, 9: 0.33, 10: 0.32, 15: 0.12, 16: 0.12 },
+    // altura do quadro parado antes de diminuir o cabelo: o corpo continua do mesmo tamanho
+    refHeight: 392,
     analyzer: { joinRadius: 0, ignorePortrait: true },
   },
   // Matheus (cápsula 6): roupa tática preta, braço metálico e rifle
@@ -292,6 +299,7 @@ function hero(i: number, preset: HeroPreset | null, platformId: string): HeroCon
     ...(preset?.idleHold ? { idleHold: preset.idleHold } : {}),
     ...(preset?.extraActions ? { extraActions: preset.extraActions } : {}),
     ...(preset?.lift ? { lift: preset.lift } : {}),
+    ...(preset?.refHeight ? { refHeight: preset.refHeight } : {}),
     ...(preset?.shift ? { shift: preset.shift } : {}),
     ...(preset?.form ? { form: preset.form } : {}),
     ...(preset?.teleport ? { teleport: preset.teleport } : {}),

@@ -133,7 +133,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   const trocarBoneco = (id: string) => {
     const d = def.heroes.find((h) => h.id === id)!;
     out.heroes = out.heroes.map((h) =>
-      h.id === id ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, lift: d.lift, shift: d.shift, form: d.form, breathe: d.breathe, teleport: d.teleport } : h,
+      h.id === id ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, lift: d.lift, refHeight: d.refHeight, shift: d.shift, form: d.form, breathe: d.breathe, teleport: d.teleport } : h,
     );
   };
   // Ramon (cápsula 3) trocado pelo simbionte preto (heroi-25, olha para a direita): 5 s parado respirando, depois os golpes
@@ -147,7 +147,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   // Matheus (cápsula 6) trocado pela roupa tática preta com rifle (heroi-29, olha para a esquerda): 3 s parado respirando, depois os movimentos
   if (rev < 33) trocarBoneco('heroi-6'); // e os chutes (rev 33)
   // Gabriel (cápsula 12) trocado pela jaqueta preta e óculos (heroi-30, olha para a direita): 3 s parado respirando, depois coça a cabeça
-  if (rev < 50) trocarBoneco('heroi-5'); // Fabrício com a roupa preta e capa vermelha (rev 48), a levitação com raios (rev 49) e todos os quadros na mesma escala (rev 50)
+  if (rev < 52) trocarBoneco('heroi-5'); // Fabrício com a roupa preta e capa vermelha (rev 48), a levitação com raios (rev 49) todos os quadros na mesma escala (rev 50) os círculos mágicos (rev 51) e o cabelo menor (rev 52)
   if (rev < 47) trocarBoneco('heroi-4'); // Alberis com o feiticeiro (rev 43), os escudos (rev 44), o portal (rev 45) o teleporte entre as cápsulas 4 e 16 (rev 46) e o sumiço de 2 s entre os portais (rev 47)
   if (rev < 42) trocarBoneco('heroi-laser'); // Edson com o uniforme azul (rev 41) e o pescoço esticado (rev 42)
   if (rev < 40) trocarBoneco('heroi-1'); // Carlos com a rajada de laser para cima (rev 40)

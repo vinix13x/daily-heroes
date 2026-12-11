@@ -70,6 +70,9 @@ export interface HeroConfig {
   extraActions?: number[][];
   /** com idleHold: altura do quadro acima do chão (fração da altura do herói), para saltos desenhados sem chão */
   lift?: Record<number, number>;
+  /** altura de referência da folha em pixels (no lugar da medida automática), para manter o tamanho do corpo quando o
+   *  desenho muda de altura (ex.: cabelo diminuído) */
+  refHeight?: number;
   /** com idleHold: deslocamento horizontal do quadro (fração da altura do herói; positivo = para onde o desenho olha),
    * para quadros cujo pé de apoio não fica no meio do corpo (voo deitado) */
   shift?: Record<number, number>;

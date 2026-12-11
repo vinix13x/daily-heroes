@@ -152,7 +152,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
 
   const { cellW, cellH, refHeight, cols, rows: _rows } = sheet.atlas;
   void _rows;
-  const scale = targetH / Math.max(1, refHeight);
+  const scale = targetH / Math.max(1, hero.refHeight ?? refHeight);
   const atlasRows = Math.ceil(sheet.atlas.frames.length / cols);
   const pad = 4; // transparent padding under each frame in the atlas
 
