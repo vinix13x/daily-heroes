@@ -141,6 +141,74 @@ export function ensureSheets() {
 }
 config.subscribe(ensureSheets);
 
+// ---------------------------------------------------------------- pré-carregamento
+
+/**
+ * Tela de carregamento: espera as folhas de todos os heróis (recortadas e decodificadas), os fundos das cenas e as
+ * fontes antes de mostrar o painel, para nada travar nem pipocar depois. PRELOAD_MAX_MS é o limite de segurança:
+ * passado esse tempo o painel abre assim mesmo e quem faltar entra quando ficar pronto.
+ */
+const PRELOAD_MAX_MS = 120000;
+/** a tela some em FADE_MS; a onda de entrada dos heróis começa quando ela já está sumindo */
+export const PRELOAD_FADE_MS = 700;
+
+export interface PreloadState {
+  /** folhas prontas (ou com erro) / total */
+  sheetsDone: number;
+  sheetsTotal: number;
+  imagesDone: number;
+  imagesTotal: number;
+  fonts: boolean;
+  finished: boolean;
+}
+export const preload = createStore<PreloadState>({ sheetsDone: 0, sheetsTotal: 0, imagesDone: 0, imagesTotal: 0, fonts: false, finished: false });
+
+/** Instante (performance.now) em que os heróis começam a entrar em onda, cápsula 1 → 20 (ver Hero). */
+export const arrival = createStore<number | null>(null);
+
+function finishPreload() {
+  if (preload.get().finished) return;
+  preload.set((p) => ({ ...p, finished: true }));
+  arrival.set(performance.now() + PRELOAD_FADE_MS * 0.5);
+}
+
+function checkPreload() {
+  const p = preload.get();
+  if (p.finished) return;
+  const st = Object.values(sheets.get());
+  const sheetsDone = st.filter((s) => s.status !== 'loading').length;
+  if (sheetsDone !== p.sheetsDone || st.length !== p.sheetsTotal) preload.set((q) => ({ ...q, sheetsDone, sheetsTotal: st.length }));
+  const q = preload.get();
+  if (q.sheetsTotal > 0 && q.sheetsDone >= q.sheetsTotal && q.imagesDone >= q.imagesTotal && q.fonts) finishPreload();
+}
+sheets.subscribe(checkPreload);
+
+/** Começa o pré-carregamento das imagens fixas (fundos das cenas) e das fontes; as folhas vêm de ensureSheets. */
+export function startPreload(images: string[]) {
+  preload.set((p) => ({ ...p, imagesTotal: images.length }));
+  for (const src of images) {
+    const im = new Image();
+    im.src = src;
+    keepDecoded.push(im);
+    im.decode()
+      .catch(() => {})
+      .then(() => {
+        preload.set((p) => ({ ...p, imagesDone: p.imagesDone + 1 }));
+        checkPreload();
+      });
+  }
+  (document.fonts?.ready ?? Promise.resolve())
+    .catch(() => {})
+    .then(() => {
+      preload.set((p) => ({ ...p, fonts: true }));
+      checkPreload();
+    });
+  setTimeout(finishPreload, PRELOAD_MAX_MS);
+  checkPreload();
+}
+/** mantém as imagens decodificadas na memória, para trocar de cena sem piscar */
+const keepDecoded: HTMLImageElement[] = [];
+
 // ---------------------------------------------------------------- ui
 
 export const ui = createStore({ settingsOpen: false, tab: 'herois' as string, selectedHero: 'heroi-1' });

@@ -31,21 +31,26 @@ export function ClockPanel() {
   const dateY = 836;
   const dSize = Math.max(60, Math.min(digitSize > 112 ? 112 : 98, above - 882 - 6));
   const digitsY = 882;
+  // lado de dentro do contorno do painel (medido no fundo) em cada linha, com folga; o contorno é chanfrado,
+  // então fica mais estreito em cima (data) e embaixo (rótulo). Cada metade dividida na emenda fica centralizada no seu lado.
+  const dateBounds: [number, number] = [1446, 2394];
+  const digitsBounds: [number, number] = [1438, 2400];
+  const labelBounds: [number, number] = [1506, 2330];
   const labelY = Math.max(1086, below + 6);
   const labelSize = Math.max(20, Math.min(34, 1124 - labelY));
   const showProgress = false;
   const progY = 0;
   return (
     <div className={cls}>
-      <SeamLine className="clock-digits" text={digits} cx={CX} y={digitsY} fontSize={dSize} split="chars" letterSpacing={0.06} />
-      <SeamLine className="clock-label" text={status.label} cx={CX} y={labelY} fontSize={labelSize} maxHalf={600} />
+      <SeamLine className="clock-digits" text={digits} cx={CX} y={digitsY} fontSize={dSize} split="chars" letterSpacing={0.06} bounds={digitsBounds} />
+      <SeamLine className="clock-label" text={status.label} cx={CX} y={labelY} fontSize={labelSize} bounds={labelBounds} />
       <SeamLine
         className="clock-date"
         text={`${date}   ${time}`}
         cx={CX}
         y={dateY}
         fontSize={dateSize}
-        maxHalf={640}
+        bounds={dateBounds}
       />
       {showProgress && (
         <div className="clock-progress" style={{ left: 620 * K, width: (1062 - 620) * K, top: progY }}>
@@ -123,6 +128,8 @@ export function ScheduleBar() {
         y={522 * K}
         height={(600 - 522) * K}
         minGap={120}
+        bounds={[1396, 2442]}
+        localScale={0.72 /* .schedule-bar { transform: scale(0.72) } em app.css */}
         left={
           <>
             {item('start', `INÍCIO${dayTag}`, s.start)}

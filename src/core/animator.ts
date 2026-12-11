@@ -74,6 +74,25 @@ export function heroSeed(h: HeroConfig): number {
  * jitter and power-move schedule (derived from its id), so they never move in sync.
  */
 export function animate(h: HeroConfig, seed: number, inp: AnimInput): AnimState {
+  const st = animateBase(h, seed, inp);
+  const fechado = h.blink?.[st.frame];
+  if (fechado !== undefined && fechado < inp.frameCount && piscando(seed, inp.t)) return { ...st, frame: fechado };
+  return st;
+}
+
+/**
+ * Uma piscada (0,2 s) em momento sorteado a cada janela de ~2,6 s; em 1 de cada 4 janelas, duas seguidas.
+ * 0,2 s para aparecer mesmo quando a TV roda a poucos quadros por segundo.
+ */
+function piscando(seed: number, t: number): boolean {
+  const W = 2.6;
+  const k = Math.floor(t / W);
+  const into = t - k * W - rand(seed, 4000 + k) * (W - 0.8);
+  if (into >= 0 && into < 0.2) return true;
+  return rand(seed, 5000 + k) < 0.25 && into >= 0.38 && into < 0.56;
+}
+
+function animateBase(h: HeroConfig, seed: number, inp: AnimInput): AnimState {
   const n = Math.max(1, inp.frameCount);
   let idle = valid(h.idle, n);
   let action = valid(h.action, n);

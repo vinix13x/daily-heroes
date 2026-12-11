@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
-import { SCENE_H, SCENE_W, podPlace } from '../config/defaults';
+import { POD_OF, SCENE_H, SCENE_W, podPlace } from '../config/defaults';
 import type { HeroConfig } from '../config/types';
 import { animate, heroSeed } from '../core/animator';
 import { avoidSeams } from '../core/videowall';
 import { sheetKey } from '../sprites/loader';
 import { onFrame } from '../state/loop';
-import { config, live, sheets, ui, updateHero, useStore } from '../state/store';
+import { arrival, config, live, sheets, ui, updateHero, useStore } from '../state/store';
 import { textWidth, useWall } from './wall';
 
 const POWER_PARTICLES = 14;
@@ -37,9 +37,19 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
 
   const seed = useMemo(() => heroSeed(base), [base]);
 
+  // entrada em onda: quando as folhas ficam prontas (store.arrival), cada cápsula entra um pouco depois da anterior
+  // (1 → 20), em vez de cada herói pipocar quando a folha dele fica pronta; quem chega atrasado entra na hora
+  const arriveAt = useStore(arrival);
+  const arriveDelay = useMemo(() => {
+    if (arriveAt === null) return 0;
+    const due = arriveAt + (POD_OF[base.id] ?? 10.5) * 80;
+    return Math.max(0, due - performance.now()) / 1000;
+  }, [sheet?.url, arriveAt]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ----- per-frame animation (direct DOM writes, no React re-render)
+  const shown = !!sheet && arriveAt !== null;
   useEffect(() => {
-    if (!sheet) return;
+    if (!sheet || !shown) return;
     const { cellW, cellH, cols, frames } = sheet.atlas;
     let lastFrame = -1;
     let lastPower = false;
@@ -91,7 +101,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
       // cobrir o rosto (o quanto o quadro passa da altura normal), e volta quando destransforma
       if (h.form && nameRef.current && h.namePosition === 'above') {
         const f = frames[st.frame] ?? frames[0];
-        const ref = Math.max(1, h.refHeight ?? sheet.atlas.refHeight);
+        const ref = Math.max(1, h.refHeight !== undefined ? h.refHeight * (sheet.atlas.scale ?? 1) : sheet.atlas.refHeight);
         const lift = Math.max(0, f.h / ref - 1) * h.height * SCENE_H;
         const tn = lift > 0.5 ? `translateY(${(-lift).toFixed(1)}px)` : '';
         if (tn !== lastNameLift) {
@@ -110,7 +120,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
       }
       void cols;
     });
-  }, [sheet, seed]);
+  }, [sheet, seed, shown]);
 
   // ----- drag & wheel in edit mode
   const drag = useRef<{ x: number; y: number; hx: number; hy: number } | null>(null);
@@ -156,7 +166,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
     if (nameY < s.center + s.half && nameY + h > s.center - s.half) nameY = s.center + s.half;
   }
 
-  if (!sheet) {
+  if (!sheet || arriveAt === null) {
     return state?.status === 'error' && editing ? (
       <div className="hero-error" style={{ left: feetX, top: feetY }}>
         ⚠ {state.error}
@@ -166,7 +176,8 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
 
   const { cellW, cellH, refHeight, cols, rows: _rows } = sheet.atlas;
   void _rows;
-  const scale = targetH / Math.max(1, hero.refHeight ?? refHeight);
+  // hero.refHeight é medido na folha original; o atlas pode ter sido reduzido (sheet.atlas.scale)
+  const scale = targetH / Math.max(1, hero.refHeight !== undefined ? hero.refHeight * (sheet.atlas.scale ?? 1) : refHeight);
   const atlasRows = Math.ceil(sheet.atlas.frames.length / cols);
   const pad = 4; // transparent padding under each frame in the atlas
 
@@ -174,7 +185,7 @@ export function Hero({ hero: base }: { hero: HeroConfig }) {
     <div
       ref={rootRef}
       className={`hero ${selected ? 'is-selected' : ''} ${editing ? 'is-editable' : ''}`}
-      style={{ left: feetX, top: feetY, ['--hero-color' as string]: color, ['--hero-h' as string]: `${targetH}px` }}
+      style={{ left: feetX, top: feetY, ['--hero-color' as string]: color, ['--hero-h' as string]: `${targetH}px`, ['--arrive-delay' as string]: `${arriveDelay.toFixed(2)}s` }}
     >
       <div className="hero-glow" style={{ width: targetH * 0.95, height: targetH * 0.16 }} />
       <div ref={bodyRef} className="hero-body">

@@ -66,6 +66,11 @@ export interface HeroConfig {
   namePosition: 'below' | 'above' | 'none';
   /** modo loop: segundos parado no 1º quadro de idle antes de cada ação (a ação passa a ser sempre tocada) */
   idleHold?: number;
+  /**
+   * piscada: quadro → mesmo quadro de olhos fechados. Enquanto o herói mostra um desses quadros, pisca sozinho
+   * de tempos em tempos (às vezes duas vezes seguidas), para o rosto não ficar parado.
+   */
+  blink?: Record<number, number>;
   /** com idleHold: outras sequências de ação, revezando com `action` a cada ciclo */
   extraActions?: number[][];
   /** com idleHold: altura do quadro acima do chão (fração da altura do herói), para saltos desenhados sem chão */
@@ -90,7 +95,7 @@ export interface HeroConfig {
   /** quadro fixo (briga): o animador não escolhe o quadro */
   quadro?: number;
   /** analyzer overrides */
-  analyzer: { joinRadius: number; ignorePortrait: boolean };
+  analyzer: { joinRadius: number; ignorePortrait: boolean; keepWide?: boolean };
 }
 
 export interface VideoWallConfig {
@@ -99,8 +104,13 @@ export interface VideoWallConfig {
   /** total physical gap between two adjacent screens, in output pixels */
   bezelX: number;
   bezelY: number;
-  /** extra safety margin around seams for essential text, in scene units */
+  /** extra safety margin around the horizontal seams (between top and bottom screens), in scene units */
   safeMargin: number;
+  /**
+   * extra safety margin around the vertical seams (between side-by-side screens), in scene units.
+   * Maior que a outra: as TVs da empresa cortam a borda (overscan) e escondiam letras perto da divisão do meio.
+   */
+  safeMarginX: number;
   fit: 'contain' | 'cover';
   showGuides: boolean;
 }

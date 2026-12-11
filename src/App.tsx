@@ -1,9 +1,12 @@
 import { Component, useEffect, type ReactNode } from 'react';
+import background from './assets/background-syslae.png';
+import fundoEscritorio from './assets/fundo-escritorio.png';
+import { LoadingScreen } from './components/LoadingScreen';
 import { SettingsPanel, toggleFullscreen } from './components/Settings';
 import { VideoWall } from './components/VideoWall';
 import { measureGlyph } from './components/wall';
 import { zonedParts } from './core/time';
-import { config, ensureSheets, nowMs, startClock, ui } from './state/store';
+import { config, ensureSheets, nowMs, startClock, startPreload, ui } from './state/store';
 
 /** If anything ever crashes, show the error briefly and reload by itself (unattended display). */
 class Guard extends Component<{ children: ReactNode }, { error: string | null }> {
@@ -24,6 +27,7 @@ function useDisplayBehaviour() {
   useEffect(() => {
     startClock();
     ensureSheets();
+    startPreload([background, fundoEscritorio]);
     document.fonts?.ready.then(() => {
       measureGlyph();
       config.set((c) => ({ ...c })); // re-layout text with the real glyph width
@@ -91,6 +95,7 @@ export default function App() {
   return (
     <Guard>
       <VideoWall />
+      <LoadingScreen />
       <SettingsPanel />
     </Guard>
   );

@@ -61,7 +61,7 @@ export function computeWallLayout(viewW: number, viewH: number, sceneW: number, 
   const seamsX: Band[] = [];
   for (let c = 1; c < cols; c++) {
     const v0 = c * tileW + (c - 1) * bx; // hidden strip [v0, v0 + bx]
-    seamsX.push({ center: (v0 + bx / 2 - sceneX) / scale, half: bx / 2 / scale + cfg.safeMargin });
+    seamsX.push({ center: (v0 + bx / 2 - sceneX) / scale, half: bx / 2 / scale + (cfg.safeMarginX ?? cfg.safeMargin) });
   }
   const seamsY: Band[] = [];
   for (let r = 1; r < rows; r++) {

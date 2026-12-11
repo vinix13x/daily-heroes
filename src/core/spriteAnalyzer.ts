@@ -48,6 +48,10 @@ export interface AnalyzeOptions {
   detectPortrait?: boolean;
   /** force background removal even when the sheet already has transparency */
   forceBackgroundRemoval?: boolean;
+  /** Remove a matte preto de uma folha opaca sem clarear a arte. */
+  preserveDarkForeground?: boolean;
+  /** não partir quadros largos em dois (folhas com golpes largos, como as flechas de energia do Rarysson) */
+  keepWide?: boolean;
 }
 
 export interface SheetAnalysis {
@@ -82,6 +86,8 @@ export interface SpriteAtlas {
   frames: AtlasFrame[];
   /** typical body height (px) used to scale the character to its target size */
   refHeight: number;
+  /** quanto o atlas foi reduzido em relação à folha original (1 = tamanho original); ver shrinkAtlas */
+  scale?: number;
   rows: number;
   portrait: RGBAImage | null;
   /** dominant saturated colour, used for powers / glow */
@@ -103,7 +109,7 @@ export function transparencyRatio(img: RGBAImage): number {
  * Removes a flat background (typically white) connected to the image borders,
  * using colour-to-alpha so soft glows keep a translucent colour instead of a white halo.
  */
-export function removeFlatBackground(img: RGBAImage, tolerance = 48): void {
+export function removeFlatBackground(img: RGBAImage, tolerance = 48, preserveForeground = false): void {
   const { width: w, height: h, data } = img;
   // background colour = median of border pixels
   const rs: number[] = [], gs: number[] = [], bs: number[] = [];
@@ -139,6 +145,10 @@ export function removeFlatBackground(img: RGBAImage, tolerance = 48): void {
   for (let p = 0; p < w * h; p++) {
     if (!visited[p]) continue;
     const i = p * 4;
+    if (preserveForeground) {
+      data[i + 3] = 0;
+      continue;
+    }
     const dr = Math.abs(data[i] - br) / Math.max(1, br > 127 ? br : 255 - br);
     const dg = Math.abs(data[i + 1] - bg) / Math.max(1, bg > 127 ? bg : 255 - bg);
     const db = Math.abs(data[i + 2] - bb) / Math.max(1, bb > 127 ? bb : 255 - bb);
@@ -284,7 +294,7 @@ export function analyzeSheet(source: RGBAImage, opts: AnalyzeOptions = {}): Shee
   };
   let backgroundRemoved = false;
   if (opts.forceBackgroundRemoval || transparencyRatio(cleaned) < 0.02) {
-    removeFlatBackground(cleaned);
+    removeFlatBackground(cleaned, opts.preserveDarkForeground ? 12 : 48, opts.preserveDarkForeground);
     backgroundRemoved = true;
   }
   cleanAlpha(cleaned, threshold);
@@ -343,7 +353,7 @@ export function analyzeSheet(source: RGBAImage, opts: AnalyzeOptions = {}): Shee
   blobs = big;
 
   // split blobs made of several touching frames (glows / magic circles bridging neighbours)
-  {
+  if (!opts.keepWide) {
     const mw = median(blobs.map((b) => b.w));
     const nextLabel = { v: count + 1 };
     const out: Blob[] = [];

@@ -419,6 +419,11 @@ body.hide-cursor * {
   background: var(--hero-color);
   box-shadow: 0 0 10px var(--hero-color);
   animation: power 1.2s steps(8, end) infinite;
+  /* parado enquanto o heroi nao usa o poder: 14 particulas x 20 herois animando invisiveis pesava muito */
+  animation-play-state: paused;
+}
+.hero.is-powering .hero-powers i {
+  animation-play-state: running;
 }
 .hero-powers i:nth-child(3n) {
   width: 14px;
@@ -447,11 +452,14 @@ body.hide-cursor * {
   background: linear-gradient(to top, rgba(255, 255, 255, 0.95), var(--hero-color) 40%, transparent);
   mix-blend-mode: screen;
   pointer-events: none;
-  animation: arrive 1.3s steps(10, end) 1 both;
+  animation: arrive 1.3s steps(10, end) var(--arrive-delay, 0s) 1 both;
 }
 @keyframes arrive {
   0% {
     transform: translateX(-50%) scaleX(0.05);
+    opacity: 0;
+  }
+  8% {
     opacity: 1;
   }
   35% {
@@ -463,8 +471,9 @@ body.hide-cursor * {
     opacity: 0;
   }
 }
-.hero-sprite-box {
-  animation: materialize 1.3s steps(8, end) 1 both;
+.hero-sprite-box,
+.hero-name {
+  animation: materialize 1.3s steps(8, end) var(--arrive-delay, 0s) 1 both;
 }
 @keyframes materialize {
   0%,
@@ -1448,3 +1457,76 @@ p.st-hint {
 }
 .office-top .clock { position: absolute; inset: 0; }
 .office-schedule { position: absolute; inset: 0; }
+
+/* ============================================================ tela de carregamento */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: radial-gradient(ellipse at 50% 45%, #0d1a3d 0%, #05070f 70%);
+  transition: opacity var(--fade) ease;
+}
+.loading.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+.loading-tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1em;
+  font-family: var(--pixel);
+  color: #5ff7ff;
+  text-align: center;
+}
+.loading-title {
+  font-size: 2.2em;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 0 0.4em #3d8bff, 0.08em 0.08em 0 #2a3cff;
+}
+.loading-msg {
+  font-size: 1em;
+  letter-spacing: 0.12em;
+  animation: loading-blink 1.2s steps(2, end) infinite;
+}
+.loading.is-done .loading-msg {
+  animation: none;
+  color: #3dff9a;
+}
+.loading-bar {
+  display: flex;
+  gap: 0.18em;
+  padding: 0.3em;
+  border: 0.15em solid #5ff7ff;
+  box-shadow: 0 0 0.6em rgba(95, 247, 255, 0.45);
+}
+.loading-bar i {
+  width: 0.7em;
+  height: 1.1em;
+  background: rgba(95, 247, 255, 0.12);
+}
+.loading-bar i.on {
+  background: #5ff7ff;
+  box-shadow: 0 0 0.35em #5ff7ff;
+}
+.loading.is-done .loading-bar i.on {
+  background: #3dff9a;
+  box-shadow: 0 0 0.35em #3dff9a;
+}
+.loading-count {
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+  color: rgba(200, 230, 255, 0.75);
+}
+@keyframes loading-blink {
+  50% {
+    opacity: 0.45;
+  }
+}

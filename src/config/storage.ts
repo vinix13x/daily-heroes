@@ -133,7 +133,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   const trocarBoneco = (id: string) => {
     const d = def.heroes.find((h) => h.id === id)!;
     out.heroes = out.heroes.map((h) =>
-      h.id === id ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, lift: d.lift, refHeight: d.refHeight, shift: d.shift, form: d.form, breathe: d.breathe, teleport: d.teleport } : h,
+      h.id === id ? { ...h, sheet: d.sheet, mode: d.mode, idle: d.idle, action: d.action, speed: d.speed, actionEvery: d.actionEvery, pingpong: d.pingpong, analyzer: d.analyzer, mirror: d.mirror, idleHold: d.idleHold, extraActions: d.extraActions, blink: d.blink, lift: d.lift, refHeight: d.refHeight, shift: d.shift, form: d.form, breathe: d.breathe, teleport: d.teleport } : h,
     );
   };
   // Ramon (cápsula 3) trocado pelo simbionte preto (heroi-25, olha para a direita): 5 s parado respirando, depois os golpes
@@ -156,7 +156,7 @@ function migrate(cfg: AppConfig, rev: number): AppConfig {
   if (rev < 47) trocarBoneco('heroi-4'); // Alberis com o feiticeiro (rev 43), os escudos (rev 44), o portal (rev 45) o teleporte entre as cápsulas 4 e 16 (rev 46) e o sumiço de 2 s entre os portais (rev 47)
   if (rev < 42) trocarBoneco('heroi-laser'); // Edson com o uniforme azul (rev 41) e o pescoço esticado (rev 42)
   if (rev < 40) trocarBoneco('heroi-1'); // Carlos com a rajada de laser para cima (rev 40)
-  if (rev < 39) trocarBoneco('heroi-arqueiro'); // Rarysson com o novo arqueiro (rev 38) e a flecha de energia (rev 39)
+  if (rev < 57) trocarBoneco('heroi-arqueiro'); // Rarysson com o rosto novo, a piscada e a folha heroi-38 (rev 57)
   if (rev < 37) trocarBoneco('heroi-verde'); // transformação (rev 35), forma verde (rev 36), 1 min humano / 5 min verde (rev 37)
   return out;
 }

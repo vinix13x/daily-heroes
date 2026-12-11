@@ -499,7 +499,10 @@ function VideoWallTab() {
       <Field label="Compensação vertical das bordas" hint="Altura total da moldura entre a TV de cima e a de baixo.">
         <Num value={v.bezelY} min={0} max={300} onChange={(x) => set({ bezelY: x })} suffix="px" />
       </Field>
-      <Field label="Margem de segurança dos textos" hint="Distância mínima entre as informações e as divisões (unidades da cena 4K).">
+      <Field label="Margem dos textos na divisão vertical" hint="Distância mínima entre as informações e a divisão entre TVs lado a lado (unidades da cena 4K). Aumente se letras somem perto da emenda do meio.">
+        <Num value={v.safeMarginX} min={0} max={300} onChange={(x) => set({ safeMarginX: x })} />
+      </Field>
+      <Field label="Margem dos textos na divisão horizontal" hint="Distância mínima entre as informações e a divisão entre a TV de cima e a de baixo (unidades da cena 4K).">
         <Num value={v.safeMargin} min={0} max={200} onChange={(x) => set({ safeMargin: x })} />
       </Field>
       <Field label="Ajuste à tela">

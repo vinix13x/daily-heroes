@@ -49,10 +49,10 @@ export const PLATFORMS: Platform[] = [
   P('p12', 'Mezanino · ao lado do herói 02 (líder)', 680, 322, 0.165),
 ];
 
-export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34', 'heroi-35', 'heroi-36', 'heroi-37'];
+export const BUILTIN_SHEETS = ['heroi-01', 'heroi-02', 'heroi-03', 'heroi-04', 'heroi-05', 'heroi-06', 'heroi-07', 'heroi-08', 'heroi-09', 'heroi-10', 'heroi-11', 'heroi-12', 'heroi-13', 'heroi-14', 'heroi-15', 'heroi-16', 'heroi-17', 'heroi-18', 'heroi-19', 'heroi-20', 'heroi-21', 'heroi-22', 'heroi-23', 'heroi-24', 'heroi-25', 'heroi-26', 'heroi-27', 'heroi-28', 'heroi-29', 'heroi-30', 'heroi-31', 'heroi-32', 'heroi-33', 'heroi-34', 'heroi-35', 'heroi-36', 'heroi-37', 'heroi-38'];
 
 /** Revisão atual dos padrões (ver normalizeConfig). */
-export const CONFIG_REV = 56;
+export const CONFIG_REV = 57;
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
@@ -68,6 +68,7 @@ interface HeroPreset {
   actionEvery?: number;
   idleHold?: number;
   extraActions?: number[][];
+  blink?: Record<number, number>;
   lift?: Record<number, number>;
   refHeight?: number;
   shift?: Record<number, number>;
@@ -298,6 +299,7 @@ function hero(i: number, preset: HeroPreset | null, platformId: string): HeroCon
     analyzer: preset?.analyzer ?? { joinRadius: 0, ignorePortrait: false },
     ...(preset?.idleHold ? { idleHold: preset.idleHold } : {}),
     ...(preset?.extraActions ? { extraActions: preset.extraActions } : {}),
+    ...(preset?.blink ? { blink: preset.blink } : {}),
     ...(preset?.lift ? { lift: preset.lift } : {}),
     ...(preset?.refHeight ? { refHeight: preset.refHeight } : {}),
     ...(preset?.shift ? { shift: preset.shift } : {}),
@@ -443,13 +445,19 @@ export function manoplaHero(): HeroConfig {
  * Folha montada por: npx tsx scripts/montar-folha-extra.ts src/assets/sprites/heroi-32.png scripts/heroi-32-poses-original.png
  *   scripts/heroi-32-energia-ajustada.png --por-linha=4 (na ajustada, as flechas soltas do 7º quadro ficam 30 px mais perto do arco)
  * Fica 3 s parado no quadro 0 respirando; depois reveza: arma, mira e dispara / flecha de energia tripla.
+ * rev 48: redesenhado com o rosto do Rarysson (heroi-38): cabeça menor, sem óculos, cabelo ondulado e barba rala,
+ *   mesmas 16 poses na mesma ordem. Fundo preto recortado para transparente (borda ligada ao fundo + vãos do arco).
+ * rev 49: quadro 8 = quadro 0 de olhos fechados (pisca sozinho parado); as poses da flecha de energia viraram 9–16.
+ *   keepWide: com o quadro a mais o analisador partia em dois as poses largas da flecha tripla.
  */
 export function arqueiroHero(): HeroConfig {
   const h = hero(0, {
-    sheet: 'heroi-32', platform: 'p20', mode: 'loop', idle: [0], pingpong: false,
-    action: [1, 2, 3, 4, 5, 5, 5, 5, 6, 6, 7, 7, 7, 1], speed: 0.7, idleHold: 3, breathe: 2.5,
-    extraActions: [[8, 9, 10, 11, 11, 11, 12, 12, 13, 14, 15, 15]],
-    analyzer: { joinRadius: 0, ignorePortrait: true },
+    sheet: 'heroi-38', platform: 'p20', mode: 'loop', idle: [0], pingpong: false,
+    action: [1, 2, 3, 4, 5, 5, 5, 5, 6, 6, 7, 7, 1, 0],
+    speed: 0.8, idleHold: 3, breathe: 1.2,
+    extraActions: [[1, 9, 10, 11, 12, 12, 12, 13, 14, 15, 16, 16, 9, 1, 0]],
+    blink: { 0: 8 },
+    analyzer: { joinRadius: 1, ignorePortrait: true, keepWide: true },
   }, 'p20');
   return { ...h, id: 'heroi-arqueiro', name: 'RARYSSON', mirror: false };
 }
@@ -539,7 +547,7 @@ export function defaultConfig(): AppConfig {
     },
     heroes: laidOut,
     events: DEFAULT_EVENTS.map((e) => ({ ...e, days: [...e.days] })),
-    videowall: { cols: 2, rows: 2, bezelX: 0, bezelY: 0, safeMargin: 24, fit: 'contain', showGuides: false },
+    videowall: { cols: 2, rows: 2, bezelX: 0, bezelY: 0, safeMargin: 24, safeMarginX: 72, fit: 'contain', showGuides: false },
     animationSpeed: 1,
     particleIntensity: 1,
     scanlines: true,
